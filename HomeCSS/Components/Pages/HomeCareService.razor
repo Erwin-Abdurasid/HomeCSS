@@ -1,0 +1,177 @@
+﻿@page "/homecareservice/{id:int}"
+@implements IAsyncDisposable
+@attribute [Authorize]
+@attribute [StreamRendering]
+
+<PageTitle>@PageTitles.Service</PageTitle>
+
+<SectionContent SectionName="top">
+    <div id="top"></div>
+</SectionContent>
+
+@if (ErrorMessage != null)
+{
+    <div class="error-msg">
+        @ErrorMessage
+    </div>
+}
+
+@if (_isDataLoading)
+{
+    <div class="just-text
+        @ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)">
+        Loading...
+    </div>
+}
+else if (HomeCareData == null)
+{
+    <div class="just-text
+        @ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)">
+        No Data
+    </div>
+}
+else
+{
+    <div id="home-care-service" class="@ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)">
+        <div class="service-profile">
+            <a href="@(HomeCareData?.Image ?? "/img/default-img.png")" target="_blank">
+                <img src="@(HomeCareData?.Image ?? "/img/default-img.png")" alt="Service Image" />
+            </a>
+            <div>
+                <div class="service-name">@HomeCareData?.Name</div>
+                @if (HomeCareData?.Description != null)
+                {
+                    <div class="service-desc">@HomeCareData.Description</div>
+                }
+            </div>
+        </div>
+        <div class="service-providers">
+            @if (HomeCareData?.Applicants != null || HomeCareData?.Applicants?.Count > 0)
+            {
+                <div class="cards @ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)">
+                    @foreach (ApplicantListDto datum in HomeCareData.Applicants)
+                    {
+                        <a class="card" href="/homecareapplicant/@datum.Id">
+                            <div class="card-content"
+                            style="background-image: url(@(datum.Image ?? "/img/default-img.png"));">
+                                <div class="card-title">@datum.Name</div>
+                                <div class="card-snippet">
+                                    <p><strong>Address:</strong> @datum.Address</p>
+                                </div>
+                                <div class="card-readmore">Book... (@datum.Price.ToString("C2"))</div>
+                            </div>
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+}
+
+<SectionContent SectionName="bottom">
+    <a class="in-footer
+        @ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)"
+    href="@(NavMngr.Uri.Contains("#top") ? NavMngr.Uri : $"{NavMngr.Uri}#top")"
+    title="Go to top">
+        ⇑
+    </a>
+</SectionContent>
+
+<Loader Cancel="CancelLoadingAsync" />
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    [CascadingParameter]
+    private CascadingAppState? AppState { get; set; }
+
+    [Inject]
+    private IHomeCareServiceService HomeCareSrvc { get; set; } = default!;
+
+    [Inject]
+    private ILoaderService LoadSrvc { get; set; } = default!;
+
+    [Inject]
+    private IThemeProvider ThemeProv { get; set; } = default!;
+
+    [Inject]
+    private NavigationManager NavMngr { get; set; } = default!;
+
+    private HomeCareServiceDto? HomeCareData { get; set; }
+
+    private string? ErrorMessage { get; set; }
+
+    private bool _isDataLoading;
+
+    private CancellationTokenSource? _cancelSrc;
+
+    protected override Task OnInitializedAsync()
+    {
+        _cancelSrc = new CancellationTokenSource();
+
+        return Task.CompletedTask;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await SetHomeCareDataAsync(Id);
+        }
+    }
+
+    private async Task SetHomeCareDataAsync(int id)
+    {
+        if (!_isDataLoading)
+        {
+            _isDataLoading = true;
+            ReusableCancelSrc();
+            LoadSrvc.OnLoadHandler();
+
+            try
+            {
+                HomeCareData = await HomeCareSrvc!.GetByIdAsync(id, _cancelSrc!.Token);
+            }
+            catch (OperationCanceledException) { }
+            catch (Exception)
+            {
+                ErrorMessage = SharedMessages.CommonError;
+            }
+            finally
+            {
+                _isDataLoading = false;
+                LoadSrvc.OnUnloadHandler();
+            }
+        }
+    }
+
+    private void ReusableCancelSrc()
+    {
+        if (_cancelSrc!.IsCancellationRequested == true)
+        {
+            _cancelSrc = new();
+        }
+    }
+
+    private async Task CancelLoadingAsync()
+    {
+        await _cancelSrc!.CancelAsync();
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        if (_cancelSrc != null)
+        {
+            _cancelSrc.Cancel();
+            _cancelSrc.Dispose();
+        }
+
+        if (HomeCareData != null) HomeCareData = null;
+
+        ErrorMessage = null;
+        AppState = null;
+
+        return ValueTask.CompletedTask;
+    }
+}

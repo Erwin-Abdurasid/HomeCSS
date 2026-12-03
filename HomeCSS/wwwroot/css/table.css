@@ -1,0 +1,144 @@
+﻿.table-box {
+    font-size: 16px;
+    border-collapse: collapse;
+}
+
+.quickgrid[theme=light] {
+    border: 1px solid #eee;
+    color: #000;
+}
+
+.quickgrid[theme=dark] {
+    border: 1px solid #111;
+    color: #fff;
+}
+
+.table-box-row {
+    padding: 5px;
+}
+
+.quickgrid[theme=light] .table-box-row {
+    border: 1px solid #eee;
+}
+
+.quickgrid[theme=dark] .table-box-row {
+    border: 1px solid #111;
+}
+
+.table-box[theme=light] .table-box-row,
+.table-box[theme=light] .col-title-text,
+.table-box[theme=light] .sort-indicator {
+    color: #000;
+}
+
+.table-box[theme=dark] .table-box-row,
+.table-box[theme=dark] .col-title-text,
+.table-box[theme=dark] .sort-indicator {
+    color: #fff;
+}
+
+.col-title-text {
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.paginator {
+    font-size: 16px;
+}
+
+.light .paginator {
+    color: #000;
+}
+
+.dark .paginator {
+    color: #fff;
+}
+
+button.go-first,
+button.go-last,
+button.go-next,
+button.go-previous {
+    cursor: pointer;
+}
+
+.light button.go-first,
+.light button.go-last {
+    background-image: url(/svg/GO-first.svg) !important;
+}
+
+.light button.go-next,
+.light button.go-previous {
+    background-image: url(/svg/GO-prev.svg) !important;
+}
+
+.dark button.go-first,
+.dark button.go-last {
+    background-image: url(/svg/GO-first_dark.svg) !important;
+}
+
+.dark button.go-next,
+.dark button.go-previous {
+    background-image: url(/svg/GO-prev-dark.svg) !important;
+}
+
+.light .col-sort-asc .sort-indicator {
+    background-image: url(/svg/sort-indicator.svg) !important;
+}
+
+.dark .col-sort-asc .sort-indicator {
+    background-image: url(/svg/sort-indicator_dark.svg) !important;
+}
+
+@media (max-width: 1025px) {
+    .table-box {
+        font-size: 14px;
+    }
+
+    .table-box-row {
+        padding: 4px;
+    }
+
+    .col-title-text {
+        font-size: 15px;
+    }
+
+    .paginator {
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 769px) {
+    .table-box {
+        font-size: 12px;
+    }
+
+    .table-box-row {
+        padding: 3px;
+    }
+
+    .col-title-text {
+        font-size: 13px;
+    }
+
+    .paginator {
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 426px) {
+    .table-box {
+        font-size: 10px;
+    }
+
+    .table-box-row {
+        padding: 2px;
+    }
+
+    .col-title-text {
+        font-size: 11px;
+    }
+
+    .paginator {
+        font-size: 10px;
+    }
+}

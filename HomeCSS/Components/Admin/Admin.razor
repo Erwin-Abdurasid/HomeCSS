@@ -1,0 +1,1814 @@
+﻿@page "/admin"
+@layout AdminLayout
+@implements IAsyncDisposable
+@attribute [Authorize(Roles = "Admin")]
+
+<PageTitle>@PageTitles.Admin</PageTitle>
+
+<div class="@ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)">
+    <h1 class="admin-title">Admin Dashboard</h1>
+
+    @if (ErrorMessage != null)
+    {
+        <div class="error-msg">
+            @ErrorMessage
+        </div>
+    }
+
+    @if (_isDataLoading)
+    {
+        <div class="just-text @ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)">
+            Loading...
+        </div>
+    }
+    else
+    {
+        <div class="dashboard-container">
+            <div class="dashboard">
+                <div class="dashboard-title">Home Care Services</div>
+                <div class="dashboard-center">
+                    @(HCS_Read_Q?.Count() > 0 ?
+                        (HCS_Read_Q?.Count() > 1 ?
+                            $"{HCS_Read_Q?.Count()} Items" : $"{HCS_Read_Q?.Count()} Item") : "No Item")
+                </div>
+            </div>
+            <div class="dashboard">
+                <div class="dashboard-title">Applicants</div>
+                <div class="dashboard-center">
+                    @(Apl_Read_Q?.Count() > 0 ?
+                        (Apl_Read_Q?.Count() > 1 ?
+                            $"{Apl_Read_Q?.Count()} Items" : $"{Apl_Read_Q?.Count()} Item") : "No Item")
+                </div>
+            </div>
+            <div class="dashboard">
+                <div class="dashboard-title">Bookings</div>
+                <div class="dashboard-center">
+                    @(Books_Read_Q?.Count() > 0 ?
+                        (Books_Read_Q?.Count() > 1 ?
+                            $"{Books_Read_Q?.Count()} Items" : $"{Books_Read_Q?.Count()} Item") : "No Item")
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-box">
+
+            <div class="admin-box-label">Home Care Services</div>
+            <div class="opener">
+                @if (!OpenHCS)
+                {
+                    <label class="add" for="manage-hcs">(+)</label>
+                }
+                else
+                {
+                    <label class="minus" for="manage-hcs">(-)</label>
+                }
+                <InputCheckbox @bind-Value="OpenHCS" hidden id="manage-hcs" />
+            </div>
+        </div>
+        <div class="manage-hcs-box @(OpenHCS ? "" : "close")">
+
+            <div class="inner-admin-box">
+                <div class="admin-box-label">Create</div>
+                <div class="opener">
+                    @if (!OpenHCS_Create)
+                    {
+                        <label class="add" for="manage-hcs-c">(+)</label>
+                    }
+                    else
+                    {
+                        <label class="minus" for="manage-hcs-c">(-)</label>
+                    }
+                    <InputCheckbox @bind-Value="OpenHCS_Create" hidden id="manage-hcs-c" />
+                </div>
+            </div>
+            <div class="manage-hcs-c-box @(OpenHCS_Create ? "" : "close")">
+                <EditForm FormName="hcs-c-form" Model="AdminViewModel!.HCS_Create" OnValidSubmit="CreateHCSAsync">
+                    @if (HCSC_ErrorMessage != null)
+                    {
+                        <div class="error-msg txt-centerer">@HCSC_ErrorMessage</div>
+                    }
+                    <DataAnnotationsValidator></DataAnnotationsValidator>
+                    <div>
+                        <InputNumber @bind-Value="AdminViewModel!.HCS_Create!.Id" hidden />
+                    </div>
+                    <div class="form-group">
+                        <div>
+                            <label for="hcs-c-name">Name:</label>
+                        </div>
+                        <div>
+                            <InputText id="hcs-c-name" @bind-Value="AdminViewModel!.HCS_Create!.Name" />
+                            <ValidationMessage For="() => AdminViewModel!.HCS_Create!.Name" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div>
+                            <label for="hcs-c-img">Image:</label>
+                        </div>
+                        <div>
+                            <InputFile id="hcs-c-img" OnChange="@((args) => OpenFile(args, "Create"))" accept=".png, .jpg, .jpeg" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div>
+                            <label for="hcs-c-desc">Description:</label>
+                        </div>
+                        <div>
+                            <InputTextArea id="hcs-c-desc" @bind-Value="AdminViewModel!.HCS_Create!.Description" />
+                            <ValidationMessage For="() => AdminViewModel!.HCS_Create!.Description" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <input type="submit" value="Create" disabled="@_hcs_c_isLoading" />
+                    </div>
+                </EditForm>
+            </div>
+
+            <div class="inner-admin-box">
+                <div class="admin-box-label">Read</div>
+                <div class="opener">
+                    @if (!OpenHCS_Read)
+                    {
+                        <label class="add" for="manage-hcs-r">(+)</label>
+                    }
+                    else
+                    {
+                        <label class="minus" for="manage-hcs-r">(-)</label>
+                    }
+                    <InputCheckbox @bind-Value="OpenHCS_Read" hidden id="manage-hcs-r" />
+                </div>
+            </div>
+            <div class="manage-hcs-r-box @(OpenHCS_Read ? "" : "close")">
+                <QuickGrid Items="HCS_Read_Q" Pagination="HCS_Read_PageState"
+                Class="table-box" Theme="@ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)">
+                    <PropertyColumn Class="table-box-row" Title="ID" Property="@(p => p.Id)" Sortable="true"></PropertyColumn>
+                    <TemplateColumn Class="table-box-row" Title="Name" Sortable="true">
+                        @MarkupC.ConvertToMarkup(context.Name?.Replace(" ", "&nbsp;"))
+                    </TemplateColumn>
+                    <TemplateColumn Class="table-box-row" Title="Image" Sortable="true">
+                        <img height="50" width="50" src="@(context.Image)" alt="Image" />
+                    </TemplateColumn>
+                    <TemplateColumn Class="table-box-row" Title="Description" Sortable="true">
+                        @MarkupC.ConvertToMarkup(context.Description?.Replace(" ", "&nbsp;"))
+                    </TemplateColumn>
+                </QuickGrid>
+                <Paginator State="@HCS_Read_PageState" />
+            </div>
+
+            <div class="inner-admin-box">
+                <div class="admin-box-label">Update</div>
+                <div class="opener">
+                    @if (!OpenHCS_Update)
+                    {
+                        <label class="add" for="manage-hcs-u">(+)</label>
+                    }
+                    else
+                    {
+                        <label class="minus" for="manage-hcs-u">(-)</label>
+                    }
+                    <InputCheckbox @bind-Value="OpenHCS_Update" hidden id="manage-hcs-u" />
+                </div>
+            </div>
+            <div class="manage-hcs-u-box @(OpenHCS_Update ? "" : "close")">
+                <EditForm FormName="hcs-u-form" Model="AdminViewModel!.HCS_Update" OnValidSubmit="UpdateHCSAsync">
+                    @if (HCSU_ErrorMessage != null)
+                    {
+                        <div class="error-msg txt-centerer">@HCSU_ErrorMessage</div>
+                    }
+                    <DataAnnotationsValidator></DataAnnotationsValidator>
+                    <div class="form-group">
+                        <div>
+                            <label for="hcs-u-id">ID:</label>
+                        </div>
+                        <div>
+                            <InputNumber id="hcs-u-id" @bind-Value="AdminViewModel!.HCS_Update!.Id" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div>
+                            <label for="hcs-u-name">Name:</label>
+                        </div>
+                        <div>
+                            <InputText id="hcs-u-name" @bind-Value="AdminViewModel!.HCS_Update!.Name"
+                            disabled="@(AdminViewModel!.HCS_Update!.Id == 0)" />
+                            <ValidationMessage For="() => AdminViewModel!.HCS_Update!.Name" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div>
+                            <label for="hcs-u-img">Image:</label>
+                        </div>
+                        <div>
+                            <InputFile id="hcs-u-img" OnChange="@((args) => OpenFile(args, "Update"))" accept=".png, .jpg, .jpeg"
+                            disabled="@(AdminViewModel!.HCS_Update!.Id == 0)"/>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div>
+                            <label for="hcs-u-desc">Description:</label>
+                        </div>
+                        <div>
+                            <InputTextArea id="hcs-u-desc" @bind-Value="AdminViewModel!.HCS_Update!.Description"
+                            disabled="@(AdminViewModel!.HCS_Update!.Id == 0)" />
+                            <ValidationMessage For="() => AdminViewModel!.HCS_Update!.Description" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <input type="submit" value="Update" disabled="@_hcs_u_isLoading" />
+                    </div>
+                </EditForm>
+            </div>
+
+            <div class="inner-admin-box">
+                <div class="admin-box-label">Delete</div>
+                <div class="opener">
+                    @if (!OpenHCS_Delete)
+                    {
+                        <label class="add" for="manage-hcs-d">(+)</label>
+                    }
+                    else
+                    {
+                        <label class="minus" for="manage-hcs-d">(-)</label>
+                    }
+                    <InputCheckbox @bind-Value="OpenHCS_Delete" hidden id="manage-hcs-d" />
+                </div>
+            </div>
+            <div class="manage-hcs-d-box @(OpenHCS_Delete ? "" : "close")">
+                <EditForm FormName="hcs-d-form" Model="AdminViewModel!.HCS_Delete" OnValidSubmit="DeleteHCSAsync">
+                    @if (HCSD_ErrorMessage != null)
+                    {
+                        <div class="error-msg txt-centerer">@HCSD_ErrorMessage</div>
+                    }
+                    <div class="form-group">
+                        <div>
+                            <InputSelect @bind-Value="AdminViewModel!.HCS_Delete!.All">
+                                <option value="false">Delete with ID</option>
+                                <option value="true">Delete All</option>
+                            </InputSelect>
+                        </div>
+                        <div>
+                            <InputNumber @bind-Value="AdminViewModel!.HCS_Delete!.Id"
+                            disabled="@AdminViewModel!.HCS_Delete!.All" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <input type="submit" value="Delete" disabled="@_hcs_d_isLoading" />
+                    </div>
+                </EditForm>
+            </div>
+
+        </div>
+
+        <div class="admin-box">
+
+            <div class="admin-box-label">Applicants</div>
+            <div class="opener">
+                @if (!OpenApl)
+                {
+                    <label class="add" for="manage-apl">(+)</label>
+                }
+                else
+                {
+                    <label class="minus" for="manage-apl">(-)</label>
+                }
+                <InputCheckbox @bind-Value="OpenApl" hidden id="manage-apl" />
+            </div>
+        </div>
+        <div class="manage-apl-box @(OpenApl ? "" : "close")">
+
+            <div class="inner-admin-box">
+                <div class="admin-box-label">Create</div>
+                <div class="opener">
+                    @if (!OpenApl_Create)
+                    {
+                        <label class="add" for="manage-apl-c">(+)</label>
+                    }
+                    else
+                    {
+                        <label class="minus" for="manage-apl-c">(-)</label>
+                    }
+                    <InputCheckbox @bind-Value="OpenApl_Create" hidden id="manage-apl-c" />
+                </div>
+            </div>
+            <div class="manage-apl-c-box @(OpenApl_Create ? "" : "close")">
+                <EditForm FormName="apl-c-form" Model="AdminViewModel!.Apl_Create" OnValidSubmit="CreateAplAsync">
+                    @if (AplC_ErrorMessage != null)
+                    {
+                        <div class="error-msg txt-centerer">@AplC_ErrorMessage</div>
+                    }
+                    <DataAnnotationsValidator></DataAnnotationsValidator>
+                    <div>
+                        <InputNumber @bind-Value="AdminViewModel!.Apl_Create!.Id" hidden />
+                    </div>
+                    <div class="form-group">
+                        <div>
+                            <label for="apl-c-hcs">Home Care Service:</label>
+                        </div>
+                        <div>
+                            <InputSelect id="apl-c-hcs" @bind-Value="AdminViewModel!.Apl_Create!.HomeCareServiceModelId">
+                                <option selected value="0">Select Home Care Service</option>
+                                @if (AdminViewModel!.HCS_Read != null)
+                                {
+                                    @for (int index = 0; index < AdminViewModel!.HCS_Read!.Count; index++)
+                                    {
+                                        <option value="@AdminViewModel!.HCS_Read[index].Id">@AdminViewModel!.HCS_Read[index].Name</option>
+                                    }                                 
+                                }
+                            </InputSelect>
+                            <ValidationMessage For="() => AdminViewModel!.Apl_Create!.HomeCareServiceModelId" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div>
+                            <label for="apl-c-user">User:</label>
+                        </div>
+                        <div>
+                            <InputSelect id="apl-c-user" @bind-Value="AdminViewModel!.Apl_Create!.AppUserId">
+                                <option selected value="">Select User</option>
+                                @if (Users != null)
+                                {
+                                    @for (int index = 0; index < Users!.Count; index++)
+                                    {
+                                        @if (string.IsNullOrEmpty(Users[index].PhoneNumber) ||
+                             string.IsNullOrEmpty(Users[index].Address))
+                                        {
+                                            <option value="@Users[index].Id">(Incomplete) @Users[index].UserName</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@Users[index].Id">@Users[index].UserName</option>
+                                        }
+                                    }
+                                }
+                            </InputSelect>
+                            <ValidationMessage For="() => AdminViewModel!.Apl_Create!.AppUserId" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div>
+                            <label for="apl-c-person">Is Person:</label>
+                        </div>
+                        <div>
+                            <InputCheckbox id="apl-c-person" @bind-Value="AdminViewModel!.Apl_Create!.IsPerson" />
+                            <ValidationMessage For="() => AdminViewModel!.Apl_Create!.IsPerson" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div>
+                            <label for="apl-c-price">Price:</label>
+                        </div>
+                        <div>
+                            <InputNumber id="apl-c-price" @bind-Value="AdminViewModel!.Apl_Create!.Price" />
+                            <ValidationMessage For="() => AdminViewModel!.Apl_Create!.Price" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <input type="submit" value="Create" disabled="@_apl_c_isLoading" />
+                    </div>
+                </EditForm>
+            </div>
+
+            <div class="inner-admin-box">
+                <div class="admin-box-label">Read</div>
+                <div class="opener">
+                    @if (!OpenApl_Read)
+                    {
+                        <label class="add" for="manage-apl-r">(+)</label>
+                    }
+                    else
+                    {
+                        <label class="minus" for="manage-apl-r">(-)</label>
+                    }
+                    <InputCheckbox @bind-Value="OpenApl_Read" hidden id="manage-apl-r" />
+                </div>
+            </div>
+            <div class="manage-apl-r-box @(OpenApl_Read ? "" : "close")">
+                <QuickGrid Items="Apl_Read_Q" Pagination="Apl_Read_PageState"
+                Class="table-box" Theme="@ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)">
+                    <PropertyColumn Class="table-box-row" Title="ID" Property="@(p => p.Id)" Sortable="true"></PropertyColumn>
+                    <PropertyColumn Class="table-box-row" Title="Home Care Service ID" Property="@(p => p.HomeCareServiceModelId)" Sortable="true"></PropertyColumn>
+                    <PropertyColumn Class="table-box-row" Title="User ID" Property="@(p => p.AppUserId)" Sortable="true"></PropertyColumn>
+                    <TemplateColumn Class="table-box-row" Title="Name" Sortable="true">
+                        @MarkupC.ConvertToMarkup(context.Name?.Replace(" ", "&nbsp;"))
+                    </TemplateColumn>
+                    <TemplateColumn Class="table-box-row" Title="Image" Sortable="true">
+                        <img height="50" width="50" src="@(context.Image)" alt="Image" />
+                    </TemplateColumn>
+                    <TemplateColumn Class="table-box-row" Title="Category Name" Sortable="true">
+                        @MarkupC.ConvertToMarkup(context.CategoryName?.Replace(" ", "&nbsp;"))
+                    </TemplateColumn>
+                    <PropertyColumn Class="table-box-row" Title="Is Person" Property="@(p => p.IsPerson)" Sortable="true"></PropertyColumn>
+                    <PropertyColumn Class="table-box-row" Title="Date of Birth" Format="MMMM dd, yyyy" Property="@(p => p.DOB)" Sortable="true"></PropertyColumn>
+                    <PropertyColumn Class="table-box-row" Property="@(p => p.Price)" Format="C2" Sortable="true"></PropertyColumn>
+                    <PropertyColumn Class="table-box-row" Title="Phone Number" Property="@(p => p.ContactNumber)" Sortable="true"></PropertyColumn>
+                    <PropertyColumn Class="table-box-row" Property="@(p => p.Email)" Sortable="true"></PropertyColumn>
+                    <TemplateColumn Class="table-box-row" Title="Address" Sortable="true">
+                        @MarkupC.ConvertToMarkup(context.Address?.Replace(" ", "&nbsp;"))
+                    </TemplateColumn>
+                    <PropertyColumn Class="table-box-row" Title="Is Not Available" Property="@(p => p.IsNotAvailable)" Sortable="true"></PropertyColumn>
+                </QuickGrid>
+                <Paginator State="@Apl_Read_PageState"></Paginator>
+            </div>
+
+            <div class="inner-admin-box">
+                <div class="admin-box-label">Update</div>
+                <div class="opener">
+                    @if (!OpenApl_Update)
+                    {
+                        <label class="add" for="manage-apl-u">(+)</label>
+                    }
+                    else
+                    {
+                        <label class="minus" for="manage-apl-u">(-)</label>
+                    }
+                    <InputCheckbox @bind-Value="OpenApl_Update" hidden id="manage-apl-u" />
+                </div>
+            </div>
+            <div class="manage-apl-u-box @(OpenApl_Update ? "" : "close")">
+                <EditForm FormName="apl-u-form" Model="AdminViewModel!.Apl_Update" OnValidSubmit="UpdateAplAsync">
+                    @if (AplU_ErrorMessage != null)
+                    {
+                        <div class="error-msg txt-centerer">@AplU_ErrorMessage</div>
+                    }
+                    <DataAnnotationsValidator></DataAnnotationsValidator>
+                    <div class="form-group">
+                        <div>
+                            <label for="apl-u-id">ID:</label>
+                        </div>
+                        <div>
+                            <InputNumber id="apl-u-id" @bind-Value="AdminViewModel!.Apl_Update!.Id" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div>
+                            <label for="apl-u-hcs">Home Care Service:</label>
+                        </div>
+                        <div>
+                            <InputSelect id="apl-c-hcs" @bind-Value="AdminViewModel!.Apl_Update!.HomeCareServiceModelId"
+                            disabled="@(AdminViewModel!.Apl_Update!.Id == 0)">
+                                <option selected value="0">Select Home Care Service</option>
+                                @if (AdminViewModel!.HCS_Read != null)
+                                {
+                                    @for (int index = 0; index < AdminViewModel!.HCS_Read!.Count; index++)
+                                    {
+                                        <option value="@AdminViewModel!.HCS_Read[index].Id">@AdminViewModel!.HCS_Read[index].Name</option>
+                                    }
+                                }
+                            </InputSelect>
+                            <ValidationMessage For="() => AdminViewModel!.Apl_Update!.HomeCareServiceModelId" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div>
+                            <label for="apl-u-user">User:</label>
+                        </div>
+                        <div>
+                            <InputSelect id="apl-c-user" @bind-Value="AdminViewModel!.Apl_Update!.AppUserId"
+                            disabled="@(AdminViewModel!.Apl_Update!.Id == 0)">
+                                <option selected value="">Select User</option>
+                                @if (Users != null)
+                                {
+                                    @for (int index = 0; index < Users!.Count; index++)
+                                    {
+                                        @if (string.IsNullOrEmpty(Users[index].PhoneNumber) ||
+                             string.IsNullOrEmpty(Users[index].Address))
+                                        {
+                                            <option value="@Users[index].Id">(Incomplete) @Users[index].UserName</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@Users[index].Id">@Users[index].UserName</option>
+                                        }
+                                    }
+                                }
+                            </InputSelect>
+                            <ValidationMessage For="() => AdminViewModel!.Apl_Update!.AppUserId" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div>
+                            <label for="apl-u-person">Is Person:</label>
+                        </div>
+                        <div>
+                            <InputCheckbox id="apl-u-person" @bind-Value="AdminViewModel!.Apl_Update!.IsPerson"
+                            disabled="@(AdminViewModel!.Apl_Update!.Id == 0)" />
+                            <ValidationMessage For="() => AdminViewModel!.Apl_Update!.IsPerson" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div>
+                            <label for="apl-u-price">Price:</label>
+                        </div>
+                        <div>
+                            <InputNumber id="apl-u-price" @bind-Value="AdminViewModel!.Apl_Update!.Price"
+                            disabled="@(AdminViewModel!.Apl_Update!.Id == 0)" />
+                            <ValidationMessage For="() => AdminViewModel!.Apl_Update!.Price" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div>
+                            <label for="apl-u-ishired">Is Not Available:</label>
+                        </div>
+                        <div>
+                            <InputCheckbox id="apl-u-ishired" @bind-Value="AdminViewModel!.Apl_Update!.IsNotAvailable"
+                            disabled="@(AdminViewModel!.Apl_Update!.Id == 0)" />
+                            <ValidationMessage For="() => AdminViewModel!.Apl_Update!.IsNotAvailable" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <input type="submit" value="Update" disabled="@_apl_u_isLoading" />
+                    </div>
+                </EditForm>
+            </div>
+
+            <div class="inner-admin-box">
+                <div class="admin-box-label">Delete</div>
+                <div class="opener">
+                    @if (!OpenApl_Delete)
+                    {
+                        <label class="add" for="manage-apl-d">(+)</label>
+                    }
+                    else
+                    {
+                        <label class="minus" for="manage-apl-d">(-)</label>
+                    }
+                    <InputCheckbox @bind-Value="OpenApl_Delete" hidden id="manage-apl-d" />
+                </div>
+            </div>
+            <div class="manage-apl-d-box @(OpenApl_Delete ? "" : "close")">
+                <EditForm FormName="apl-d-form" Model="AdminViewModel!.Apl_Delete" OnValidSubmit="DeleteAplAsync">
+                    @if (AplD_ErrorMessage != null)
+                    {
+                        <div class="error-msg txt-centerer">@AplD_ErrorMessage</div>
+                    }
+                    <div class="form-group">
+                        <div>
+                            <InputSelect @bind-Value="AdminViewModel!.Apl_Delete!.All">
+                                <option value="false">Delete with ID</option>
+                                <option value="true">Delete All</option>
+                            </InputSelect>
+                        </div>
+                        <div>
+                            <InputNumber @bind-Value="AdminViewModel!.Apl_Delete!.Id"
+                            disabled="@AdminViewModel!.Apl_Delete!.All" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <input type="submit" value="Delete" disabled="@_apl_d_isLoading" />
+                    </div>
+                </EditForm>
+            </div>
+
+        </div>
+
+        <div class="admin-box">
+
+            <div class="admin-box-label">Bookings</div>
+            <div class="opener">
+                @if (!OpenBooks)
+                {
+                    <label class="add" for="manage-books">(+)</label>
+                }
+                else
+                {
+                    <label class="minus" for="manage-books">(-)</label>
+                }
+                <InputCheckbox @bind-Value="OpenBooks" hidden id="manage-books" />
+            </div>
+        </div>
+        <div class="manage-books-box @(OpenBooks ? "" : "close")">
+
+            <div class="inner-admin-box">
+                <div class="admin-box-label">Create</div>
+                <div class="opener">
+                    @if (!OpenBooks_Create)
+                    {
+                        <label class="add" for="manage-books-c">(+)</label>
+                    }
+                    else
+                    {
+                        <label class="minus" for="manage-books-c">(-)</label>
+                    }
+                    <InputCheckbox @bind-Value="OpenBooks_Create" hidden id="manage-books-c" />
+                </div>
+            </div>
+            <div class="manage-books-c-box @(OpenBooks_Create ? "" : "close")">
+                <EditForm FormName="books-c-form" Model="AdminViewModel!.Books_Create" OnValidSubmit="CreateBooksAsync">
+                    @if (BooksC_ErrorMessage != null)
+                    {
+                        <div class="error-msg txt-centerer">@BooksC_ErrorMessage</div>
+                    }
+                    <DataAnnotationsValidator></DataAnnotationsValidator>
+                    <div>
+                        <InputNumber @bind-Value="AdminViewModel!.Books_Create!.Id" hidden />
+                    </div>
+                    <div class="form-group">
+                        <div>
+                            <label for="books-c-apl">Applicant:</label>
+                        </div>
+                        <div>
+                            <InputSelect id="books-c-apl" @bind-Value="AdminViewModel!.Books_Create!.ApplicantId">
+                                <option selected value="0">Select Applicants</option>
+                                @if (AdminViewModel!.Apl_Read != null)
+                                {
+                                    @for (int index = 0; index < AdminViewModel!.Apl_Read!.Count; index++)
+                                    {
+                                        <option value="@AdminViewModel!.Apl_Read[index].Id">@AdminViewModel!.Apl_Read[index].Name</option>
+                                    }
+                                }
+                            </InputSelect>
+                            <ValidationMessage For="() => AdminViewModel!.Books_Create!.ApplicantId" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div>
+                            <label for="books-c-workdate">Working Date:</label>
+                        </div>
+                        <div>
+                            <InputDate id="books-c-workdate" @bind-Value="AdminViewModel!.Books_Create!.WorkingDate" />
+                            <ValidationMessage For="() => AdminViewModel!.Books_Create!.WorkingDate" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div>
+                            <label for="books-c-loc">Location:</label>
+                        </div>
+                        <div>
+                            <InputText id="books-c-loc" @bind-Value="AdminViewModel!.Books_Create!.Location" />
+                            <ValidationMessage For="() => AdminViewModel!.Books_Create!.Location" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div>
+                            <label for="books-c-is1t">Is 1 Time:</label>
+                        </div>
+                        <div>
+                            <InputCheckbox id="books-c-is1t" @bind-Value="AdminViewModel!.Books_Create!.Is1Time" />
+                            <ValidationMessage For="() => AdminViewModel!.Books_Create!.Is1Time" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <input type="submit" value="Create" disabled="@_books_c_isLoading" />
+                    </div>
+                </EditForm>
+            </div>
+
+            <div class="inner-admin-box">
+                <div class="admin-box-label">Read</div>
+                <div class="opener">
+                    @if (!OpenBooks_Read)
+                    {
+                        <label class="add" for="manage-books-r">(+)</label>
+                    }
+                    else
+                    {
+                        <label class="minus" for="manage-books-r">(-)</label>
+                    }
+                    <InputCheckbox @bind-Value="OpenBooks_Read" hidden id="manage-books-r" />
+                </div>
+            </div>
+            <div class="manage-books-r-box @(OpenBooks_Read ? "" : "close")">
+                <QuickGrid Items="Books_Read_Q" Pagination="Books_Read_PageState"
+                Class="table-box" Theme="@ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)">
+                    <PropertyColumn Class="table-box-row" Title="ID" Property="@(p => p.Id)" Sortable="true"></PropertyColumn>
+                    <PropertyColumn Class="table-box-row" Title="Applicant ID" Property="@(p => p.ApplicantId)" Sortable="true"></PropertyColumn>
+                    <TemplateColumn Class="table-box-row" Title="Applicant Name" Sortable="true">
+                        @MarkupC.ConvertToMarkup(context.ApplicantName?.Replace(" ", "&nbsp;"))
+                    </TemplateColumn>
+                    <PropertyColumn Class="table-box-row" Title="Working Date" Format="MMMM dd, yyyy" Property="@(p => p.WorkingDate)" Sortable="true"></PropertyColumn>
+                    <PropertyColumn Class="table-box-row" Title="Book At" Format="MMMM dd, yyyy" Property="@(p => p.BookAt)" Sortable="true"></PropertyColumn>
+                    <TemplateColumn Class="table-box-row" Title="Status" Sortable="true">
+                        @MarkupC.ConvertToMarkup(context.Status.ToString())
+                    </TemplateColumn>
+                    <PropertyColumn Class="table-box-row" Property="@(p => p.Location)" Sortable="true"></PropertyColumn>
+                    <PropertyColumn Class="table-box-row" Title="Is 1 Time" Property="@(p => p.Is1Time)" Sortable="true"></PropertyColumn>
+                </QuickGrid>
+                <Paginator State="@Books_Read_PageState"></Paginator>
+            </div>
+
+            <div class="inner-admin-box">
+                <div class="admin-box-label">Update</div>
+                <div class="opener">
+                    @if (!OpenBooks_Update)
+                    {
+                        <label class="add" for="manage-books-u">(+)</label>
+                    }
+                    else
+                    {
+                        <label class="minus" for="manage-books-u">(-)</label>
+                    }
+                    <InputCheckbox @bind-Value="OpenBooks_Update" hidden id="manage-books-u" />
+                </div>
+            </div>
+            <div class="manage-books-u-box @(OpenBooks_Update ? "" : "close")">
+                <EditForm FormName="books-u-form" Model="AdminViewModel!.Books_Update" OnValidSubmit="UpdateBooksAsync">
+                    @if (BooksU_ErrorMessage != null)
+                    {
+                        <div class="error-msg txt-centerer">@BooksU_ErrorMessage</div>
+                    }
+                    <DataAnnotationsValidator></DataAnnotationsValidator>
+                    <div class="form-group">
+                        <div>
+                            <label for="books-u-id">ID:</label>
+                        </div>
+                        <div>
+                            <InputNumber id="books-u-id" @bind-Value="AdminViewModel!.Books_Update!.Id" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div>
+                            <label for="books-u-apl">Applicant:</label>
+                        </div>
+                        <div>
+                            <InputSelect id="books-u-apl" @bind-Value="AdminViewModel!.Books_Update!.ApplicantId"
+                            disabled="@(AdminViewModel!.Books_Update!.Id == 0)">
+                                <option selected value="0">Select Applicants</option>
+                                @if (AdminViewModel!.Apl_Read != null)
+                                {
+                                    @for (int index = 0; index < AdminViewModel!.Apl_Read!.Count; index++)
+                                    {
+                                        <option value="@AdminViewModel!.Apl_Read[index].Id">@AdminViewModel!.Apl_Read[index].Name</option>
+                                    }
+                                }
+                            </InputSelect>
+                            <ValidationMessage For="() => AdminViewModel!.Books_Update!.ApplicantId" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div>
+                            <label for="books-u-workdate">Working Date:</label>
+                        </div>
+                        <div>
+                            <InputDate id="books-u-workdate" @bind-Value="AdminViewModel!.Books_Update!.WorkingDate"
+                            disabled="@(AdminViewModel!.Books_Update!.Id == 0)" />
+                            <ValidationMessage For="() => AdminViewModel!.Books_Update!.WorkingDate" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div>
+                            <label for="books-u-loc">Location:</label>
+                        </div>
+                        <div>
+                            <InputText id="books-u-loc" @bind-Value="AdminViewModel!.Books_Update!.Location"
+                            disabled="@(AdminViewModel!.Books_Update!.Id == 0)" />
+                            <ValidationMessage For="() => AdminViewModel!.Books_Update!.Location" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div>
+                            <label for="books-u-is1t">Is 1 Time:</label>
+                        </div>
+                        <div>
+                            <InputCheckbox id="books-u-is1t" @bind-Value="AdminViewModel!.Books_Update!.Is1Time"
+                            disabled="@(AdminViewModel!.Books_Update!.Id == 0)" />
+                            <ValidationMessage For="() => AdminViewModel!.Books_Update!.Is1Time" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <input type="submit" value="Update" disabled="@_books_u_isLoading" />
+                    </div>
+                </EditForm>
+            </div>
+
+            <div class="inner-admin-box">
+                <div class="admin-box-label">Delete</div>
+                <div class="opener">
+                    @if (!OpenBooks_Delete)
+                    {
+                        <label class="add" for="manage-books-d">(+)</label>
+                    }
+                    else
+                    {
+                        <label class="minus" for="manage-books-d">(-)</label>
+                    }
+                    <InputCheckbox @bind-Value="OpenBooks_Delete" hidden id="manage-books-d" />
+                </div>
+            </div>
+            <div class="manage-books-d-box @(OpenBooks_Delete ? "" : "close")">
+                <EditForm FormName="books-d-form" Model="AdminViewModel!.Books_Delete" OnValidSubmit="DeleteBooksAsync">
+                    @if (BooksD_ErrorMessage != null)
+                    {
+                        <div class="error-msg txt-centerer">@BooksD_ErrorMessage</div>
+                    }
+                    <div class="form-group">
+                        <div>
+                            <InputSelect @bind-Value="AdminViewModel!.Books_Delete!.All">
+                                <option value="false">Delete with ID</option>
+                                <option value="true">Delete All</option>
+                            </InputSelect>
+                        </div>
+                        <div>
+                            <InputNumber @bind-Value="AdminViewModel!.Books_Delete!.Id"
+                            disabled="@AdminViewModel!.Books_Delete!.All" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <input type="submit" value="Delete" disabled="@_books_d_isLoading" />
+                    </div>
+                </EditForm>
+            </div>
+
+        </div>
+    }
+</div>
+
+<Loader Cancel="CancelLoadingAsync" />
+
+@code {
+    [CascadingParameter]
+    private CascadingAppState? AppState { get; set; }
+
+    [Inject]
+    private IThemeProvider ThemeProv { get; set; } = default!;
+
+    [Inject]
+    private IMarkupConverter MarkupC { get; set; } = default!;
+
+    [Inject]
+    private UserManager<AppUser> UserMngr { get; set; } = default!;
+
+    [Inject]
+    private IHomeCareServiceService HCSSrvc { get; set; } = default!;
+
+    [Inject]
+    private IHomeCareApplicantService AplSrvc { get; set; } = default!;
+
+    [Inject]
+    private IServiceBookingService SrvcSrvc { get; set; } = default!;
+
+    [Inject]
+    private IToastService ToastSrvc { get; set; } = default!;
+
+    [Inject]
+    private ILoaderService LoadSrvc { get; set; } = default!;
+
+    [Inject]
+    private IWebHostEnvironment WebHost { get; set; } = default!;
+
+    private AdminViewModel? AdminViewModel { get; set; }
+
+    private List<AppUser>? Users { get; set; }
+
+    private bool OpenHCS { get; set; }
+
+    private bool OpenHCS_Create { get; set; }
+
+    private string? Img_FullFilename_HCSC { get; set; }
+
+    private Stream? Stream_FullFilename_HCSC { get; set; }
+
+    private bool OpenHCS_Read { get; set; }
+
+    private PaginationState? HCS_Read_PageState { get; set; }
+
+    private IQueryable<HomeCareServiceListDto>? HCS_Read_Q { get; set; }
+
+    private bool OpenHCS_Update { get; set; }
+
+    private string? Img_FullFilename_HCSU { get; set; }
+
+    private Stream? Stream_FullFilename_HCSU { get; set; }
+
+    private bool OpenHCS_Delete { get; set; }
+
+    private bool OpenApl { get; set; }
+
+    private bool OpenApl_Create { get; set; }
+
+    private bool OpenApl_Read { get; set; }
+
+    private PaginationState? Apl_Read_PageState { get; set; }
+
+    private IQueryable<ApplicantDto>? Apl_Read_Q { get; set; }
+
+    private bool OpenApl_Update { get; set; }
+
+    private bool OpenApl_Delete { get; set; }
+
+    private bool OpenBooks { get; set; }
+
+    private bool OpenBooks_Create { get; set; }
+
+    private bool OpenBooks_Read { get; set; }
+
+    private PaginationState? Books_Read_PageState { get; set; }
+
+    private IQueryable<BookingDto>? Books_Read_Q { get; set; }
+
+    private bool OpenBooks_Update { get; set; }
+
+    private bool OpenBooks_Delete { get; set; }
+
+    private string? ErrorMessage { get; set; }
+
+    private string? HCSC_ErrorMessage { get; set; }
+    private string? HCSU_ErrorMessage { get; set; }
+    private string? HCSD_ErrorMessage { get; set; }
+
+    private string? AplC_ErrorMessage { get; set; }
+    private string? AplU_ErrorMessage { get; set; }
+    private string? AplD_ErrorMessage { get; set; }
+
+    private string? BooksC_ErrorMessage { get; set; }
+    private string? BooksU_ErrorMessage { get; set; }
+    private string? BooksD_ErrorMessage { get; set; }
+
+    private CancellationTokenSource? _cancelSrc;
+
+    private const int MAX_FILE_SIZE = 1024 * 1024 * 5;
+
+    private bool _isDataLoading = false;
+
+    private bool _hcs_c_isLoading = false;
+
+    private bool _hcs_u_isLoading = false;
+
+    private bool _hcs_d_isLoading = false;
+
+    private bool _apl_c_isLoading = false;
+
+    private bool _apl_u_isLoading = false;
+
+    private bool _apl_d_isLoading = false;
+
+    private bool _books_c_isLoading = false;
+
+    private bool _books_u_isLoading = false;
+
+    private bool _books_d_isLoading = false;
+
+    protected override Task OnInitializedAsync()
+    {
+        int itemsPerPage = 10;
+        _cancelSrc = new CancellationTokenSource();
+        AdminViewModel = new();
+        HCS_Read_PageState = new PaginationState
+            {
+                ItemsPerPage = itemsPerPage
+            };
+        Apl_Read_PageState = new PaginationState
+            {
+                ItemsPerPage = itemsPerPage
+            };
+        Books_Read_PageState = new PaginationState
+        {
+            ItemsPerPage = itemsPerPage
+        };
+
+        return Task.CompletedTask;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await ReadAllDataAsync();
+        }
+    }
+
+    private async Task ReadAllDataAsync()
+    {
+        if (!_isDataLoading)
+        {
+            ReusableCancelSrc();
+            _isDataLoading = true;
+            LoadSrvc.OnLoadHandler();
+
+            try
+            {
+                Users = (await UserMngr.GetUsersInRoleAsync("User")).ToList();
+                var hcsData = await HCSSrvc.GetListAsync(_cancelSrc!.Token);
+                var aplData = await AplSrvc.GetListAsync(_cancelSrc!.Token);
+                var booksData = await SrvcSrvc.GetListAsync(_cancelSrc!.Token);
+
+                HCS_Read_Q = hcsData?.AsQueryable<HomeCareServiceListDto>();
+                Apl_Read_Q = aplData?.AsQueryable<ApplicantDto>();
+                Books_Read_Q = booksData?.AsQueryable<BookingDto>();
+
+                AdminViewModel!.HCS_Read = hcsData;
+                AdminViewModel!.Apl_Read = aplData;
+                AdminViewModel!.Books_Read = booksData;
+            }
+            catch (OperationCanceledException) { }
+            catch (Exception)
+            {
+                ErrorMessage = SharedMessages.CommonError;
+            }
+            finally
+            {
+                _isDataLoading = false;
+                LoadSrvc.OnUnloadHandler();
+            }
+        }
+    }
+
+    private async Task CreateHCSAsync()
+    {
+        if (!_hcs_c_isLoading)
+        {
+            SetErrorMessages(null);
+            ReusableCancelSrc();
+            _hcs_c_isLoading = true;
+            LoadSrvc.OnLoadHandler();
+
+            try
+            {
+                if (string.IsNullOrEmpty(AdminViewModel!.HCS_Create.Name) &&
+                    string.IsNullOrEmpty(AdminViewModel!.HCS_Create.Image) &&
+                    string.IsNullOrEmpty(AdminViewModel!.HCS_Create.Description)) return;
+
+                var result = await HCSSrvc.CreateAsync(AdminViewModel!.HCS_Create, _cancelSrc!.Token);
+
+                if (result != null)
+                {
+                    await UploadFileAsync("Create");
+
+                    ToastSrvc.OnNotifyHandler(CommandEnum.Create_HomeCareService, ToastStateEnum.Success);
+
+                    AdminViewModel!.HCS_Read?.Add(result);
+                    HCS_Read_Q = AdminViewModel!.HCS_Read?.AsQueryable<HomeCareServiceListDto>();
+                    AdminViewModel!.HCS_Create = new();
+                }
+                else
+                {
+                    throw new Exception();
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                ToastSrvc.OnNotifyHandler(CommandEnum.Create_HomeCareService, ToastStateEnum.Cancelled);
+            }
+            catch (Exception)
+            {
+                ToastSrvc.OnNotifyHandler(CommandEnum.Create_HomeCareService, ToastStateEnum.Failed);
+
+                ErrorMessage = SharedMessages.CommonError;
+                HCSC_ErrorMessage = SharedMessages.CommonError;
+            }
+            finally
+            {
+                _hcs_c_isLoading = false;
+                LoadSrvc.OnUnloadHandler();
+            }            
+        }
+    }
+
+    private async Task UpdateHCSAsync()
+    {
+        if (!_hcs_u_isLoading)
+        {
+            SetErrorMessages(null);
+            ReusableCancelSrc();
+            _hcs_u_isLoading = true;
+            LoadSrvc.OnLoadHandler();
+
+            try
+            {
+                if (AdminViewModel!.HCS_Update.Id >= 0 &&
+                    string.IsNullOrEmpty(AdminViewModel!.HCS_Update.Name) &&
+                    string.IsNullOrEmpty(AdminViewModel!.HCS_Update.Image) &&
+                    string.IsNullOrEmpty(AdminViewModel!.HCS_Update.Description))
+                {
+                    var data = AdminViewModel!.HCS_Read!.FirstOrDefault(x => x.Id == AdminViewModel!.HCS_Update.Id);
+
+                    if (data != null)
+                        AdminViewModel!.HCS_Update = new HomeCareServiceListDto
+                        {
+                            Id = data.Id,
+                            Name = data.Name,
+                            Description = data.Description,
+                            Image = data.Image
+                        };
+                    else
+                        AdminViewModel!.HCS_Update = new();
+
+                    return;
+                }
+
+                if (AdminViewModel!.HCS_Update.Id == 0 &&
+                    (!string.IsNullOrEmpty(AdminViewModel!.HCS_Update.Name) ||
+                    !string.IsNullOrEmpty(AdminViewModel!.HCS_Update.Image) ||
+                    !string.IsNullOrEmpty(AdminViewModel!.HCS_Update.Description)))
+                {
+                    AdminViewModel!.HCS_Update = new();
+
+                    return;
+                }
+
+                if (await HCSSrvc.UpdateAsync(AdminViewModel!.HCS_Update, _cancelSrc!.Token))
+                {
+                    await UploadFileAsync("Update");
+
+                    ToastSrvc.OnNotifyHandler(CommandEnum.Update_HomeCareService, ToastStateEnum.Success);
+
+                    AdminViewModel!.HCS_Read![AdminViewModel!.HCS_Read!.FindIndex(x => x.Id == AdminViewModel!.HCS_Update.Id)]
+                        = new HomeCareServiceListDto
+                        {
+                            Id = AdminViewModel!.HCS_Update.Id,
+                            Name = AdminViewModel!.HCS_Update.Name,
+                            Image = AdminViewModel!.HCS_Update.Image,
+                            Description = AdminViewModel!.HCS_Update.Description
+                        };
+                    HCS_Read_Q = AdminViewModel!.HCS_Read?.AsQueryable<HomeCareServiceListDto>();
+                    AdminViewModel!.HCS_Update = new();
+                }
+                else
+                {
+                    throw new Exception();
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                ToastSrvc.OnNotifyHandler(CommandEnum.Update_HomeCareService, ToastStateEnum.Cancelled);
+            }
+            catch (Exception)
+            {
+                ToastSrvc.OnNotifyHandler(CommandEnum.Update_HomeCareService, ToastStateEnum.Failed);
+
+                ErrorMessage = SharedMessages.CommonError;
+                HCSU_ErrorMessage = SharedMessages.CommonError;
+            }
+            finally
+            {
+                _hcs_u_isLoading = false;
+                LoadSrvc.OnUnloadHandler();
+            }            
+        }
+    }
+
+    private async Task DeleteHCSAsync()
+    {
+        if (!_hcs_d_isLoading)
+        {
+            SetErrorMessages(null);
+            ReusableCancelSrc();
+            _hcs_d_isLoading = true;
+            LoadSrvc.OnLoadHandler();
+
+            try
+            {
+                if (AdminViewModel!.HCS_Delete.All == false && AdminViewModel!.HCS_Delete.Id == 0)
+                    return;
+
+                if (AdminViewModel!.HCS_Delete.All)
+                {
+                    StateHasChanged();
+
+                    if (await HCSSrvc.DeleteAsync(_cancelSrc!.Token))
+                    {
+                        foreach (var hcs in AdminViewModel!.HCS_Read!)
+                        {
+                            if (!string.IsNullOrEmpty(hcs?.Image)) RemoveFile(hcs?.Image!);
+                        }
+
+                        ToastSrvc.OnNotifyHandler(CommandEnum.Delete_HomeCareService, ToastStateEnum.Success);
+
+                        AdminViewModel!.HCS_Read!.RemoveAll(x => x.Id > 0);
+                        HCS_Read_Q = AdminViewModel!.HCS_Read?.AsQueryable<HomeCareServiceListDto>();
+                        AdminViewModel!.HCS_Delete = new();
+                    }
+                    else
+                    {
+                        throw new Exception();
+                    }
+                }
+                else
+                {
+                    if (await HCSSrvc.DeleteByIdAsync(AdminViewModel!.HCS_Delete.Id, _cancelSrc!.Token))
+                    {
+                        var hcs = AdminViewModel!.HCS_Read!.First(x => x.Id == AdminViewModel!.HCS_Delete.Id);
+                        if (!string.IsNullOrEmpty(hcs?.Image)) RemoveFile(hcs?.Image!);
+
+                        ToastSrvc.OnNotifyHandler(CommandEnum.Delete_HomeCareService, ToastStateEnum.Success);
+
+                        AdminViewModel!.HCS_Read!.Remove(hcs!);
+                        HCS_Read_Q = AdminViewModel!.HCS_Read?.AsQueryable<HomeCareServiceListDto>();
+                        AdminViewModel!.HCS_Delete = new();
+                    }
+                    else
+                    {
+                        throw new Exception();
+                    }
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                ToastSrvc.OnNotifyHandler(CommandEnum.Delete_HomeCareService, ToastStateEnum.Cancelled);
+            }
+            catch (Exception)
+            {
+                ToastSrvc.OnNotifyHandler(CommandEnum.Delete_HomeCareService, ToastStateEnum.Failed);
+
+                ErrorMessage = SharedMessages.CommonError;
+                HCSD_ErrorMessage = SharedMessages.CommonError;
+            }
+            finally
+            {
+                _hcs_d_isLoading = false;
+                LoadSrvc.OnUnloadHandler();
+            }
+        }
+    }
+
+    private async Task CreateAplAsync()
+    {
+        if (!_apl_c_isLoading)
+        {
+            SetErrorMessages(null);
+            ReusableCancelSrc();
+            _apl_c_isLoading = true;
+            LoadSrvc.OnLoadHandler();
+
+            try
+            {
+                if (AdminViewModel!.Apl_Create.HomeCareServiceModelId == 0 &&
+                    string.IsNullOrEmpty(AdminViewModel!.Apl_Create.AppUserId) &&
+                    AdminViewModel!.Apl_Create.IsPerson == false &&
+                    AdminViewModel!.Apl_Create.Price == 0 &&
+                    AdminViewModel!.Apl_Create.IsNotAvailable == false) return;
+
+                var result = await AplSrvc.CreateAsync(AdminViewModel!.Apl_Create, _cancelSrc!.Token);
+
+                if (result != null)
+                {
+                    ToastSrvc.OnNotifyHandler(CommandEnum.Create_Applicant, ToastStateEnum.Success);
+
+                    AdminViewModel!.Apl_Read?.Add(result);
+                    Apl_Read_Q = AdminViewModel!.Apl_Read?.AsQueryable<ApplicantDto>();
+                    AdminViewModel!.Apl_Create = new();
+                }
+                else
+                {
+                    throw new Exception();
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                ToastSrvc.OnNotifyHandler(CommandEnum.Create_Applicant, ToastStateEnum.Cancelled);
+            }
+            catch (Exception)
+            {
+                ToastSrvc.OnNotifyHandler(CommandEnum.Create_Applicant, ToastStateEnum.Failed);
+
+                ErrorMessage = SharedMessages.CommonError;
+                AplC_ErrorMessage = SharedMessages.CommonError;
+            }
+            finally
+            {
+                _apl_c_isLoading = false;
+                LoadSrvc.OnUnloadHandler();
+            }
+        }
+    }
+
+    private async Task UpdateAplAsync()
+    {
+        if (!_apl_u_isLoading)
+        {
+            SetErrorMessages(null);
+            ReusableCancelSrc();
+            _apl_u_isLoading = true;
+            LoadSrvc.OnLoadHandler();
+
+            try
+            {
+                if (AdminViewModel!.Apl_Update.Id >= 0 &&
+                    AdminViewModel!.Apl_Update.IsNotAvailable == false &&
+                    AdminViewModel!.Apl_Update.IsPerson == false &&
+                    AdminViewModel!.Apl_Update.Price == default(decimal))
+                {
+                    var data = AdminViewModel!.Apl_Read!.FirstOrDefault(x => x.Id == AdminViewModel!.Apl_Update.Id);
+
+                    if (data != null)
+                        AdminViewModel!.Apl_Update = new Applicant
+                        {
+                            Id = data.Id,
+                            AppUserId = data.AppUserId,
+                            HomeCareServiceModelId = data.HomeCareServiceModelId,
+                            IsNotAvailable = data.IsNotAvailable,
+                            IsPerson = data.IsPerson,
+                            Price = data.Price
+                        };
+                    else
+                        AdminViewModel!.Apl_Update = new();
+
+                    return;
+                }
+
+                if (AdminViewModel!.Apl_Update.Id == 0 &&
+                    (AdminViewModel!.Apl_Update.IsNotAvailable != false ||
+                    AdminViewModel!.Apl_Update.IsPerson != false ||
+                    AdminViewModel!.Apl_Update.Price != default(decimal)))
+                {
+                    AdminViewModel!.Apl_Update = new();
+
+                    return;
+                }
+
+                if (await AplSrvc.UpdateAsync(AdminViewModel!.Apl_Update, _cancelSrc!.Token))
+                {
+                    ToastSrvc.OnNotifyHandler(CommandEnum.Update_Applicant, ToastStateEnum.Success);
+
+                    var user = Users?.FirstOrDefault(x => x.Id == AdminViewModel!.Apl_Update.AppUserId);
+                    var hcs = AdminViewModel!.HCS_Read?.FirstOrDefault(x => x.Id == AdminViewModel!.Apl_Update.HomeCareServiceModelId);
+
+                    AdminViewModel!.Apl_Read![AdminViewModel!.Apl_Read!.FindIndex(x => x.Id == AdminViewModel!.Apl_Update.Id)]
+                        = new ApplicantDto
+                        {
+                            Id = AdminViewModel!.Apl_Update.Id,
+                            AppUserId = AdminViewModel!.Apl_Update.AppUserId,
+                            Address = user?.Address,
+                            ContactNumber = user?.PhoneNumber,
+                            DOB = (DateTime)user?.DOB!,
+                            Email = user?.Email,
+                            Image = user?.Image,
+                            Name = user?.Name,
+                            HomeCareServiceModelId = AdminViewModel!.Apl_Update.HomeCareServiceModelId,
+                            CategoryName = hcs?.Name,
+                            IsNotAvailable = AdminViewModel!.Apl_Update.IsNotAvailable,
+                            IsPerson = AdminViewModel!.Apl_Update.IsPerson,
+                            Price = AdminViewModel!.Apl_Update.Price
+                        };
+                    Apl_Read_Q = AdminViewModel!.Apl_Read?.AsQueryable<ApplicantDto>();
+                    AdminViewModel!.Apl_Update = new();
+                }
+                else
+                {
+                    throw new Exception();
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                ToastSrvc.OnNotifyHandler(CommandEnum.Update_Applicant, ToastStateEnum.Cancelled);
+            }
+            catch (Exception)
+            {
+                ToastSrvc.OnNotifyHandler(CommandEnum.Update_Applicant, ToastStateEnum.Failed);
+
+                ErrorMessage = SharedMessages.CommonError;
+                AplU_ErrorMessage = SharedMessages.CommonError;
+            }
+            finally
+            {
+                _apl_u_isLoading = false;
+                LoadSrvc.OnUnloadHandler();
+            }            
+        }
+    }
+
+    private async Task DeleteAplAsync()
+    {
+        if (!_apl_d_isLoading)
+        {
+            SetErrorMessages(null);
+            ReusableCancelSrc();
+            _apl_d_isLoading = true;
+            LoadSrvc.OnLoadHandler();
+
+            try
+            {
+                if (AdminViewModel!.Apl_Delete.All == false && AdminViewModel!.Apl_Delete.Id == 0)
+                    return;
+
+                if (AdminViewModel!.Apl_Delete.All)
+                {
+                    StateHasChanged();
+
+                    if (await AplSrvc.DeleteAsync(_cancelSrc!.Token))
+                    {
+                        ToastSrvc.OnNotifyHandler(CommandEnum.Delete_Applicant, ToastStateEnum.Success);
+
+                        AdminViewModel!.Apl_Read!.RemoveAll(x => x.Id > 0);
+                        Apl_Read_Q = AdminViewModel!.Apl_Read?.AsQueryable<ApplicantDto>();
+                        AdminViewModel!.Apl_Delete = new();
+                    }
+                    else
+                    {
+                        throw new Exception();
+                    }
+                }
+                else
+                {
+                    if (await AplSrvc.DeleteByIdAsync(AdminViewModel!.Apl_Delete.Id, _cancelSrc!.Token))
+                    {
+                        ToastSrvc.OnNotifyHandler(CommandEnum.Delete_Applicant, ToastStateEnum.Success);
+
+                        AdminViewModel!.Apl_Read!.RemoveAll(x => x.Id == AdminViewModel!.Apl_Delete.Id);
+                        Apl_Read_Q = AdminViewModel!.Apl_Read?.AsQueryable<ApplicantDto>();
+                        AdminViewModel!.Apl_Delete = new();
+                    }
+                    else
+                    {
+                        throw new Exception();
+                    }
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                ToastSrvc.OnNotifyHandler(CommandEnum.Delete_Applicant, ToastStateEnum.Cancelled);
+            }
+            catch (Exception)
+            {
+                ToastSrvc.OnNotifyHandler(CommandEnum.Delete_Applicant, ToastStateEnum.Failed);
+
+                ErrorMessage = SharedMessages.CommonError;
+                AplD_ErrorMessage = SharedMessages.CommonError;
+            }
+            finally
+            {
+                _apl_d_isLoading = false;
+                LoadSrvc.OnUnloadHandler();
+            }            
+        }
+    }
+
+    private async Task CreateBooksAsync()
+    {
+        if (!_books_c_isLoading)
+        {
+            SetErrorMessages(null);
+            ReusableCancelSrc();
+            _books_c_isLoading = true;
+            LoadSrvc.OnLoadHandler();
+            BookingDto? result;
+
+            try
+            {
+                if (AdminViewModel!.Books_Create.ApplicantId == 0 &&
+                    AdminViewModel!.Books_Create.WorkingDate.CompareTo(default) == 0 &&
+                    string.IsNullOrEmpty(AdminViewModel!.Books_Create.Location) &&
+                    AdminViewModel!.Books_Create.Is1Time == false) return;
+
+                AdminViewModel!.Books_Create.BookAt = DateTime.Now;
+
+                result = await SrvcSrvc.CreateAsync(AdminViewModel!.Books_Create, _cancelSrc!.Token);
+
+                if (result != null)
+                {
+                    var apl = AdminViewModel!.Apl_Read?.FirstOrDefault(x => x.Id == AdminViewModel!.Books_Create.ApplicantId);
+                    result.ApplicantName = apl?.Name;
+
+                    ToastSrvc.OnNotifyHandler(CommandEnum.Create_Booking, ToastStateEnum.Success);
+
+                    AdminViewModel!.Books_Read?.Add(result);
+                    Books_Read_Q = AdminViewModel!.Books_Read?.AsQueryable<BookingDto>();
+                    AdminViewModel!.Books_Create = new();
+                }
+                else
+                {
+                    throw new Exception();
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                ToastSrvc.OnNotifyHandler(CommandEnum.Create_Booking, ToastStateEnum.Cancelled);
+            }
+            catch (Exception)
+            {
+                ToastSrvc.OnNotifyHandler(CommandEnum.Create_Booking, ToastStateEnum.Failed);
+
+                ErrorMessage = SharedMessages.CommonError;
+                BooksC_ErrorMessage = SharedMessages.CommonError;
+            }
+            finally
+            {
+                _books_c_isLoading = false;
+                LoadSrvc.OnUnloadHandler();
+            }            
+        }
+    }
+
+    private async Task UpdateBooksAsync()
+    {
+        if (!_books_u_isLoading)
+        {
+            SetErrorMessages(null);
+            ReusableCancelSrc();
+            _books_u_isLoading = true;
+            LoadSrvc.OnLoadHandler();
+
+            try
+            {
+                if (AdminViewModel!.Books_Update.Id >= 0 &&
+                    AdminViewModel!.Books_Update.WorkingDate == default(DateTime) &&
+                    string.IsNullOrWhiteSpace(AdminViewModel!.Books_Update.Location) &&
+                    AdminViewModel!.Books_Create.Is1Time == false)
+                {
+                    var data = AdminViewModel!.Books_Read!.FirstOrDefault(x => x.Id == AdminViewModel!.Books_Update.Id);
+
+                    if (data != null)
+                        AdminViewModel!.Books_Update = new BookingDto
+                        {
+                            Id = data.Id,
+                            ApplicantId = data.ApplicantId,
+                            ApplicantName = data.ApplicantName,
+                            WorkingDate = data.WorkingDate,
+                            BookAt = data.BookAt,
+                            Status = data.Status,
+                            Location = data.Location,
+                            Is1Time = data.Is1Time,
+                        };
+                    else
+                        AdminViewModel!.Books_Update = new();
+
+                    return;
+                }
+
+                if (AdminViewModel!.Books_Update.Id == 0 &&
+                    (AdminViewModel!.Books_Update.WorkingDate != default(DateTime) ||
+                    !string.IsNullOrWhiteSpace(AdminViewModel!.Books_Update.Location) ||
+                    AdminViewModel!.Books_Create.Is1Time != false))
+                {
+                    AdminViewModel!.Books_Update = new();
+
+                    return;
+                }
+
+                if (await SrvcSrvc.UpdateAsync(AdminViewModel!.Books_Update, _cancelSrc!.Token))
+                {
+                    ToastSrvc.OnNotifyHandler(CommandEnum.Update_Booking, ToastStateEnum.Success);
+
+                    var apl = AdminViewModel!.Apl_Read?.FirstOrDefault(x => x.Id == AdminViewModel!.Books_Update.ApplicantId);
+
+                    AdminViewModel!.Books_Read![AdminViewModel!.Books_Read!.FindIndex(x => x.Id == AdminViewModel!.Books_Update.Id)]
+                        = new BookingDto
+                        {
+                            Id = AdminViewModel!.Books_Update.Id,
+                            ApplicantId = AdminViewModel!.Books_Update.ApplicantId,
+                            ApplicantName = apl?.Name,
+                            WorkingDate = AdminViewModel!.Books_Update.WorkingDate,
+                            BookAt = AdminViewModel!.Books_Update.BookAt,
+                            Status = AdminViewModel!.Books_Update.Status,
+                            Location = AdminViewModel!.Books_Update.Location,
+                            Is1Time = AdminViewModel!.Books_Update.Is1Time
+                        };
+                    Books_Read_Q = AdminViewModel!.Books_Read?.AsQueryable<BookingDto>();
+                    AdminViewModel!.Books_Update = new();
+                }
+                else
+                {
+                    throw new Exception();
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                ToastSrvc.OnNotifyHandler(CommandEnum.Update_Booking, ToastStateEnum.Cancelled);
+            }
+            catch (Exception)
+            {
+                ToastSrvc.OnNotifyHandler(CommandEnum.Update_Booking, ToastStateEnum.Failed);
+
+                ErrorMessage = SharedMessages.CommonError;
+                BooksU_ErrorMessage = SharedMessages.CommonError;
+            }
+            finally
+            {
+                _books_u_isLoading = false;
+                LoadSrvc.OnUnloadHandler();
+            }                    
+        }
+    }
+
+    private async Task DeleteBooksAsync()
+    {
+        if (!_books_d_isLoading)
+        {
+            SetErrorMessages(null);
+            ReusableCancelSrc();
+            _books_d_isLoading = true;
+            LoadSrvc.OnLoadHandler();
+
+            try
+            {
+                if (AdminViewModel!.Books_Delete.All == false && AdminViewModel!.Books_Delete.Id == 0)
+                    return;
+
+                if (AdminViewModel!.Books_Delete.All)
+                {
+                    StateHasChanged();
+
+                    if (await SrvcSrvc.DeleteAsync(_cancelSrc!.Token))
+                    {
+                        ToastSrvc.OnNotifyHandler(CommandEnum.Delete_Booking, ToastStateEnum.Success);
+
+                        AdminViewModel!.Books_Read!.RemoveAll(x => x.Id > 0);
+                        Books_Read_Q = AdminViewModel!.Books_Read?.AsQueryable<BookingDto>();
+                        AdminViewModel!.Books_Delete = new();
+                    }
+                    else
+                    {
+                        throw new Exception();
+                    }
+                }
+                else
+                {
+                    if (await SrvcSrvc.DeleteByIdAsync(AdminViewModel!.Books_Delete.Id, _cancelSrc!.Token))
+                    {
+                        ToastSrvc.OnNotifyHandler(CommandEnum.Delete_Booking, ToastStateEnum.Success);
+
+                        AdminViewModel!.Books_Read!.RemoveAll(x => x.Id == AdminViewModel!.Books_Delete.Id);
+                        Books_Read_Q = AdminViewModel!.Books_Read?.AsQueryable<BookingDto>();
+                        AdminViewModel!.Books_Delete = new();
+                    }
+                    else
+                    {
+                        throw new Exception();
+                    }
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                ToastSrvc.OnNotifyHandler(CommandEnum.Delete_Booking, ToastStateEnum.Cancelled);
+            }
+            catch (Exception)
+            {
+                ToastSrvc.OnNotifyHandler(CommandEnum.Delete_Booking, ToastStateEnum.Failed);
+
+                ErrorMessage = SharedMessages.CommonError;
+                BooksD_ErrorMessage = SharedMessages.CommonError;
+            }
+            finally
+            {
+                _books_d_isLoading = false;
+                LoadSrvc.OnUnloadHandler();
+            }               
+        }
+    }
+
+    private void OpenFile(InputFileChangeEventArgs args, string setting)
+    {
+        SetErrorMessages(null);
+        ReusableCancelSrc();
+        LoadSrvc.OnLoadHandler();
+
+        try
+        {
+            var file = args.File;
+
+            if (file != null)
+            {
+                var fileValidator = new FileExtensionsAttribute
+                    {
+                        Extensions = "jpg, jpeg, png",
+                    };
+
+                if (!fileValidator.IsValid(file.Name))
+                {
+                    ErrorMessage = string.Format(fileValidator.ErrorMessage!, "File", "jpg, png");
+
+                    if (setting == "Create")
+                        HCSC_ErrorMessage = string.Format(fileValidator.ErrorMessage!, "File", "jpg, png");
+                    if (setting == "Update")
+                        HCSU_ErrorMessage = string.Format(fileValidator.ErrorMessage!, "File", "jpg, png");
+
+                    return;
+                }
+
+                if (file.Size > MAX_FILE_SIZE)
+                {
+                    ErrorMessage = "The file exceeds the limit, which is 5 MB.";
+
+                    if (setting == "Create")
+                        HCSC_ErrorMessage = "The file exceeds the limit, which is 5 MB.";
+                    if (setting == "Update")
+                        HCSU_ErrorMessage = "The file exceeds the limit, which is 5 MB.";
+
+                    return;
+                }
+            }
+
+            string filename = Path.ChangeExtension(Path.GetTempFileName(), Path.GetExtension(file?.Name ?? ""));
+
+            if (setting == "Create")
+            {
+                Img_FullFilename_HCSC = Path.Combine(WebHost.WebRootPath, "img", Path.GetFileName(filename));
+                Stream_FullFilename_HCSC = file?.OpenReadStream();
+
+                AdminViewModel!.HCS_Create.Image = $"/img/{Path.GetFileName(filename)}";
+            }
+            else if (setting == "Update")
+            {
+                Img_FullFilename_HCSU = Path.Combine(WebHost.WebRootPath, "img", Path.GetFileName(filename));
+                Stream_FullFilename_HCSU = file?.OpenReadStream();
+
+                AdminViewModel!.HCS_Update.Image = $"/img/{Path.GetFileName(filename)}";
+            }
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception)
+        {
+            ErrorMessage = SharedMessages.CommonError;
+
+            if (setting == "Create") HCSC_ErrorMessage = SharedMessages.CommonError;
+            if (setting == "Update") HCSU_ErrorMessage = SharedMessages.CommonError;
+        }
+        finally
+        {
+            LoadSrvc.OnUnloadHandler();
+        }
+    }
+
+    private async Task UploadFileAsync(string setting)
+    {
+        try
+        {
+            if (setting == "Create")
+            {
+                if (!string.IsNullOrEmpty(Img_FullFilename_HCSC))
+                {
+                    using var newFileStream = new FileStream(Img_FullFilename_HCSC, FileMode.Create);
+                    await Stream_FullFilename_HCSC!.CopyToAsync(newFileStream, _cancelSrc!.Token);
+
+                    if (!string.IsNullOrEmpty(AdminViewModel!.HCS_Create.Image))
+                        RemoveFile(AdminViewModel!.HCS_Create.Image);
+                }
+            }
+            else if (setting == "Update")
+            {
+                if (!string.IsNullOrEmpty(Img_FullFilename_HCSU))
+                {
+                    using var newFileStream = new FileStream(Img_FullFilename_HCSU, FileMode.Create);
+                    await Stream_FullFilename_HCSU!.CopyToAsync(newFileStream, _cancelSrc!.Token);
+
+                    if (!string.IsNullOrEmpty(AdminViewModel!.HCS_Update.Image))
+                        RemoveFile(AdminViewModel!.HCS_Update.Image);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            throw new Exception(ex.Message);
+        }
+    }
+
+    private void RemoveFile(string imgPath)
+    {
+        string[] oldPaths = [WebHost.WebRootPath, .. imgPath.Split("/", StringSplitOptions.RemoveEmptyEntries)];
+
+        var oldFile = Path.Combine(oldPaths);
+
+        File.Delete(oldFile);
+    }
+
+    private void ReusableCancelSrc()
+    {
+        if (_cancelSrc!.IsCancellationRequested == true)
+        {
+            _cancelSrc = new();
+        }
+    }
+
+    private async Task CancelLoadingAsync()
+    {
+        await _cancelSrc!.CancelAsync();
+    }
+
+    private void SetErrorMessages(string? value)
+    {
+        ErrorMessage = value;
+        HCSC_ErrorMessage = value;
+        HCSU_ErrorMessage = value;
+        HCSD_ErrorMessage = value;
+        AplC_ErrorMessage = value;
+        AplU_ErrorMessage = value;
+        AplD_ErrorMessage = value;
+        BooksC_ErrorMessage = value;
+        BooksU_ErrorMessage = value;
+        BooksD_ErrorMessage = value;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        SetErrorMessages(null);
+
+        AdminViewModel = null;
+        AppState = null;
+        Img_FullFilename_HCSC = null;
+        Img_FullFilename_HCSU = null;
+
+        HCS_Read_PageState = null;
+        Apl_Read_PageState = null;
+        Books_Read_PageState = null;
+
+        HCS_Read_Q = null;
+        Apl_Read_Q = null;
+        Books_Read_Q = null;
+
+        if (Users != null)
+        {
+            Users.Clear();
+            Users = null;
+        }
+
+        if (Stream_FullFilename_HCSC != null)
+            await Stream_FullFilename_HCSC!.DisposeAsync();
+
+        if (Stream_FullFilename_HCSU != null)
+            await Stream_FullFilename_HCSU!.DisposeAsync();
+
+        if (_cancelSrc != null)
+        {
+            await _cancelSrc.CancelAsync();
+            _cancelSrc.Dispose();
+        }
+    }
+}

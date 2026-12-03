@@ -1,0 +1,167 @@
+﻿#home-care-service {
+    display: flex;
+    gap: 2%;
+}
+
+#home-care-service.light {
+    color: #000;
+}
+
+#home-care-service.dark {
+    color: #fff;
+}
+
+.service-profile {
+    flex-basis: 30%;
+    display: flex;
+    align-items: center;
+    justify-content: start;
+    flex-direction: column;
+}
+
+.service-profile img {
+    width: 512px;
+}
+
+.service-providers {
+    flex-basis: 68%;
+}
+
+.service-name {
+    text-align: center;
+    font-size: xx-large;
+    font-weight: bold;
+    color: inherit;
+}
+
+.service-status {
+    text-align: center;
+    font-size: xx-large;
+    font-weight: bold;
+    color: inherit;
+}
+
+.service-desc {
+    text-align: center;
+    font-size: medium;
+    margin-top: 20px;
+}
+
+#home-care-service.light .service-desc {
+    color: #1b2220;
+}
+
+#home-care-service.dark .service-desc {
+    color: #eee;
+}
+
+.service-booker {
+    display: flex;
+    justify-content: center;
+    margin-top: 40px;
+}
+
+.service-booker button {
+    padding: 10px 20px;
+    border-radius: 20px;
+    cursor: pointer;
+    color: inherit;
+}
+
+.service-booker.light button {
+    background: linear-gradient(145deg, #287c77, #216864);
+}
+
+.service-booker.dark button {
+    background: linear-gradient(145deg, #44296c, #19003f);
+}
+
+@media (max-width: 1025px) {
+    .service-profile img {
+        width: 412px;
+    }
+
+    .service-name {
+        font-size: 30px;
+    }
+
+    .service-status {
+        font-size: 30px;
+    }
+
+    .service-desc {
+        font-size: 15px;
+        margin-top: 18px;
+    }
+
+    .service-booker {
+        margin-top: 38px;
+    }
+
+    .service-booker button {
+        padding: 9px 18px;
+        border-radius: 19px;
+    }
+}
+
+@media (max-width: 769px) {
+    #home-care-service {
+        justify-content: center;
+        flex-direction: column;
+    }
+
+    .service-profile img {
+        width: 312px;
+    }
+
+    .service-name {
+        font-size: 26px;
+    }
+
+    .service-status {
+        font-size: 26px;
+    }
+
+    .service-desc {
+        font-size: 14px;
+        margin-top: 16px;
+        margin-bottom: 16px;
+    }
+
+    .service-booker {
+        margin-top: 36px;
+    }
+
+    .service-booker button {
+        padding: 8px 16px;
+        border-radius: 18px;
+    }
+}
+
+@media (max-width: 426px) {
+    .service-profile img {
+        width: 212px;
+    }
+
+    .service-name {
+        font-size: 20px;
+    }
+
+    .service-status {
+        font-size: 20px;
+    }
+
+    .service-desc {
+        font-size: 13px;
+        margin-top: 14px;
+    }
+
+    .service-booker {
+        margin-top: 34px;
+    }
+
+    .service-booker button {
+        padding: 7px 14px;
+        border-radius: 17px;
+    }
+}

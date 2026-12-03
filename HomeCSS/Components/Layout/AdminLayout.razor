@@ -1,0 +1,29 @@
+﻿@inherits LayoutComponentBase
+@implements IAsyncDisposable
+
+<div id="admin-body" class="@ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)">
+    @Body
+
+    <Toast />
+</div>
+
+<div id="blazor-error-ui">
+    An unhandled error has occurred.
+    <a href="" class="reload">Reload</a>
+    <a class="dismiss">🗙</a>
+</div>
+
+@code {
+    [CascadingParameter]
+    private CascadingAppState? AppState { get; set; }
+
+    [Inject]
+    private IThemeProvider ThemeProv { get; set; } = default!;
+
+    public ValueTask DisposeAsync()
+    {
+        AppState = null;
+
+        return ValueTask.CompletedTask;
+    }
+}

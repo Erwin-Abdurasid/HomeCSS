@@ -1,0 +1,200 @@
+﻿@implements IAsyncDisposable
+
+<div id="notiffy" class="@(IsActive ? "active" : "") @BgColorClass">
+    <div class="notiffy-mess">@Message</div>
+    <div class="notiffy-close">
+        <button id="close-btn" @onclick="() => CloseSelf()"
+        class="sub-text">
+            &times;
+        </button>
+    </div>
+</div>
+
+@code {
+    [Inject]
+    private IToastService NotifSrvc { get; set; } = default!;
+
+    private bool IsActive { get; set; }
+
+    private string? Message { get; set; }
+
+    private string? BgColorClass { get; set; }
+
+    private System.Timers.Timer? Timer { get; set; }
+
+    protected override void OnInitialized()
+    {
+        NotifSrvc.SetOnNotifyHandler(InitToast);
+    }
+
+    private void CloseSelf()
+    {
+        IsActive = false;
+    }
+
+    private void InitToast(object? sender, ToastEventArgs args)
+    {
+        IsActive = true;
+
+        SetAutoClose();
+
+        FormulateMessage(args.Command, args.State);
+
+        StateHasChanged();
+    }
+
+    private void SetAutoClose()
+    {
+        Timer = new System.Timers.Timer
+            {
+                AutoReset = false,
+                Interval = 3000
+            };
+
+        Timer.Elapsed += AutoCloseMethod;
+
+        Timer.Start();
+    }
+
+    private void AutoCloseMethod(object? sender, System.Timers.ElapsedEventArgs args)
+    {
+        InvokeAsync(() =>
+        {
+            CloseSelf();
+            StateHasChanged();
+        })
+        .CustomAwait();
+    }
+
+    private void FormulateMessage(CommandEnum command, ToastStateEnum state)
+    {
+        // For notification only
+        if (command == CommandEnum.Any && state == ToastStateEnum.Notified)
+        {
+            BgColorClass = "success-bg";
+            Message = "A New Notification!";
+            return;
+        }
+
+        string subject = "";
+        string adverb = "";
+
+        switch (command)
+        {
+            case CommandEnum.Book:
+                subject = "Book";
+                if (state == ToastStateEnum.Cancelled)
+                    subject = "Booking";
+                else if (state == ToastStateEnum.Success)
+                    subject = "Booked";
+                break;
+            case CommandEnum.Update_Profile:
+                subject = "Update Profile";
+                if (state == ToastStateEnum.Cancelled)
+                    subject = "Updating Profile";
+                else if (state == ToastStateEnum.Success)
+                    subject = "Profile Updated";
+                break;
+            case CommandEnum.Create_HomeCareService:
+                subject = "Create Home Care Service";
+                if (state == ToastStateEnum.Cancelled)
+                    subject = "Creating Home Care Service";
+                else if (state == ToastStateEnum.Success)
+                    subject = "Home Care Service Created";
+                break;
+            case CommandEnum.Update_HomeCareService:
+                subject = "Update Home Care Service";
+                if (state == ToastStateEnum.Cancelled)
+                    subject = "Updating Home Care Service";
+                else if (state == ToastStateEnum.Success)
+                    subject = "Home Care Service Updated";
+                break;
+            case CommandEnum.Delete_HomeCareService:
+                subject = "Delete Home Care Service";
+                if (state == ToastStateEnum.Cancelled)
+                    subject = "Deleting Home Care Service";
+                else if (state == ToastStateEnum.Success)
+                    subject = "Home Care Service Deleted";
+                break;
+            case CommandEnum.Create_Applicant:
+                subject = "Create Applicant";
+                if (state == ToastStateEnum.Cancelled)
+                    subject = "Creating Applicant";
+                else if (state == ToastStateEnum.Success)
+                    subject = "Applicant Created";
+                break;
+            case CommandEnum.Update_Applicant:
+                subject = "Update Applicant";
+                if (state == ToastStateEnum.Cancelled)
+                    subject = "Updating Applicant";
+                else if (state == ToastStateEnum.Success)
+                    subject = "Applicant Updated";
+                break;
+            case CommandEnum.Delete_Applicant:
+                subject = "Delete Applicant";
+                if (state == ToastStateEnum.Cancelled)
+                    subject = "Deleting Applicant";
+                else if (state == ToastStateEnum.Success)
+                    subject = "Applicant Deleted";
+                break;
+            case CommandEnum.Create_Booking:
+                subject = "Create Booking";
+                if (state == ToastStateEnum.Cancelled)
+                    subject = "Creating Booking";
+                else if (state == ToastStateEnum.Success)
+                    subject = "Booking Created";
+                break;
+            case CommandEnum.Update_Booking:
+                subject = "Update Booking";
+                if (state == ToastStateEnum.Cancelled)
+                    subject = "Updating Booking";
+                else if (state == ToastStateEnum.Success)
+                    subject = "Booking Updated";
+                break;
+            case CommandEnum.Delete_Booking:
+                subject = "Delete Booking";
+                if (state == ToastStateEnum.Cancelled)
+                    subject = "Deleting Booking";
+                else if (state == ToastStateEnum.Success)
+                    subject = "Booking Deleted";
+                break;
+        }
+
+        switch (state)
+        {
+            case ToastStateEnum.Success:
+                adverb = "Successfully";
+                BgColorClass = "success-bg";
+                break;
+            case ToastStateEnum.Failed:
+                adverb = "Failed";
+                BgColorClass = "failed-bg";
+                break;
+            case ToastStateEnum.Cancelled:
+                adverb = "Cancelled";
+                BgColorClass = "canceled-bg";
+                break;
+        }
+
+        if (state == ToastStateEnum.Failed)
+            Message = $"{adverb} to {subject}!";
+        else
+            Message = $"{subject} {adverb}!";
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        NotifSrvc.UnsetOnNotifyHandler(InitToast);
+
+        Message = null;
+        BgColorClass = null;
+
+        if (Timer != null)
+        {
+            Timer.Elapsed -= AutoCloseMethod;
+            Timer.Dispose();
+        }
+
+        return ValueTask.CompletedTask;
+    }
+}

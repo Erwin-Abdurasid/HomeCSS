@@ -1,0 +1,82 @@
+﻿.auth-container {
+    min-height: 100vh;
+    min-width: 100vw;
+}
+
+.auth-container.light {
+    background: linear-gradient(145deg, #287c77, #216864);
+}
+
+.auth-container.dark {
+    background: linear-gradient(145deg, #44296c, #19003f);
+}
+
+#auth-body {
+    height: 100vh;
+    display: flex;
+    flex-wrap: nowrap;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+footer {
+    height: 100px;
+    width: 100vw;
+    padding: 20px;
+}
+
+footer.light {
+    background: linear-gradient(145deg, #287c71, #216861);
+    color: #000;
+}
+
+footer.dark {
+    background: linear-gradient(145deg, #44296c, #19003f);
+    color: #fff;
+}
+
+footer h4 {
+    text-align: center;
+}
+
+@media (max-width: 1025px) {
+    footer h4 {
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 769px) {
+    footer h4 {
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 426px) {
+    footer h4 {
+        font-size: 10px;
+    }
+}
+
+/* Built-in CSS */
+
+#blazor-error-ui {
+    background: lightyellow;
+    bottom: 0;
+    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
+    display: none;
+    left: 0;
+    padding: 0.6rem 1.25rem 0.7rem 1.25rem;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+}
+
+#blazor-error-ui .dismiss {
+    cursor: pointer;
+    position: absolute;
+    right: 0.75rem;
+    top: 0.5rem;
+}
+
+/* End Built-in CSS */

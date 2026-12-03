@@ -1,0 +1,42 @@
+﻿@inherits LayoutComponentBase
+@implements IAsyncDisposable
+
+<div class="auth-container @ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)">
+    <div id="auth-body">
+        @Body
+    </div>
+
+    <footer class="@ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)">
+        <h4>Home Care Services System Version @_version</h4>
+    </footer>
+</div>
+
+<div id="blazor-error-ui">
+    An unhandled error has occurred.
+    <a href="" class="reload">Reload</a>
+    <a class="dismiss">🗙</a>
+</div>
+
+@code {
+    [CascadingParameter]
+    private CascadingAppState? AppState { get; set; }
+
+    [Inject]
+    private IThemeProvider ThemeProv { get; set; } = default!;
+
+    private string? _version;
+
+    protected override Task OnInitializedAsync()
+    {
+        _version = GetType()?.Assembly?.GetName()?.Version?.ToString();
+
+        return Task.CompletedTask;
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        AppState = null;
+
+        return ValueTask.CompletedTask;
+    }
+}

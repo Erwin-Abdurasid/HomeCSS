@@ -1,0 +1,122 @@
+﻿#cust-loader-container {
+    position: fixed;
+    width: 100vw;
+    height: 100vh;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    top: 0;
+    display: none;
+}
+
+#cust-loader-container.active {
+    display: block;
+}
+
+#cust-loader {
+    width: 200px;
+    height: 200px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: transparent;
+}
+
+#cust-loader.light {
+    color: #000;
+}
+
+#cust-loader.dark {
+    color: #fff;
+}
+
+#cust-loader img {
+    width: 80%;
+    height: 80%;
+    margin: 10%;
+    animation-name: loadingAnimation;
+    animation-duration: .5s;
+    animation-iteration-count: infinite;
+}
+
+@keyframes loadingAnimation {
+    10% {
+        transform: rotate(.1turn);
+    }
+    20% {
+        transform: rotate(.2turn);
+    }
+    30% {
+        transform: rotate(.3turn);
+    }
+    40% {
+        transform: rotate(.4turn);
+    }
+    50% {
+        transform: rotate(.5turn);
+    }
+    60% {
+        transform: rotate(.6turn);
+    }
+    70% {
+        transform: rotate(.7turn);
+    }
+    80% {
+        transform: rotate(.8turn);
+    }
+    90% {
+        transform: rotate(.9turn);
+    }
+    100% {
+        transform: rotate(1turn);
+    }
+}
+
+#cust-loader label[title=Cancel] {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    cursor: pointer;
+    color: inherit;
+    font-weight: bolder;
+}
+
+@media (max-width: 1025px) {
+    #cust-loader {
+        width: 175px;
+        height: 175px;
+    }
+
+    #cust-loader label[title=Cancel] {
+        right: 9px;
+        top: 9px;
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 769px) {
+    #cust-loader {
+        width: 150px;
+        height: 150px;
+    }
+
+    #cust-loader label[title=Cancel] {
+        right: 7.5px;
+        top: 7.5px;
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 426px) {
+    #cust-loader {
+        width: 125px;
+        height: 125px;
+    }
+
+    #cust-loader label[title=Cancel] {
+        right: 5px;
+        top: 5px;
+        font-size: 10px;
+    }
+}

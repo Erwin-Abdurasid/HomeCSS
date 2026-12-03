@@ -1,0 +1,431 @@
+.container {
+    min-height: 100vh;
+    min-width: 100vw;
+}
+
+.container.light {
+    background: linear-gradient(145deg, #287c77, #216864);
+}
+
+.container.dark {
+    background: linear-gradient(145deg, #44296c, #19003f);
+}
+
+header {
+    height: 100px;
+    width: 100vw;
+    box-shadow: 0 4px 4px #000;
+}
+
+header.light {
+    background: linear-gradient(145deg, #287c77, #216864);
+}
+
+header.dark {
+    background: linear-gradient(145deg, #44296c, #19003f);
+}
+
+header > div {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    margin: 0 20px;
+}
+
+#logo {
+    flex-basis: 25%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#logo img {
+    height: 70px;
+}
+
+#profile {
+    flex-basis: 50%;
+    margin: 0 13% 0 37%;
+    justify-self: end;
+}
+
+#profile ul {
+    display: flex;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    column-gap: 5%;
+    width: 100%;
+}
+
+#auth-gate {
+    flex-basis: 25%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#auth-gate button {
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+}
+
+#auth-gate.light button {
+    color: #000;
+}
+
+#auth-gate.dark button {
+    color: #fff;
+}
+
+#auth-gate button:after {
+    content: "";
+    display: block;
+    position: relative;
+    bottom: -2px;
+    width: 100%;
+    height: 1px;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 500ms;
+}
+
+#auth-gate.light button:after {
+    background: #000;
+}
+
+#auth-gate.dark button:after {
+    background: #fff;
+}
+
+#auth-gate:hover button:after {
+    opacity: 1;
+}
+
+#menu-burger {
+    display: none;
+}
+
+#menu-burger img {
+    width: 60px;
+    height: 60px;
+    cursor: pointer;
+}
+
+#menu-flyout.active {
+    display: block;
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 40px 200px 40px 40px;
+    border: 1px solid #000;
+    border-top-left-radius: 10px;
+    border-bottom-left-radius: 10px;
+    box-shadow: 0 2.5px 4px #000;
+    z-index: 11000;
+}
+
+#menu-flyout.light {
+    background: linear-gradient(145deg, #287c77, #216864);
+}
+
+#menu-flyout.dark {
+    background: linear-gradient(145deg, #44296c, #19003f);
+}
+
+#menu-flyout {
+    display: none;
+}
+
+.menu {
+    margin-bottom: 20px;
+}
+
+.menu-division {
+    margin-bottom: 20px;
+    width: 100%;
+    height: 1px;
+}
+
+#profile ul a,
+#menu-flyout a {
+    text-decoration: none;
+}
+
+#menu-flyout button {
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+}
+
+#profile.light ul a,
+#menu-flyout.light a,
+#menu-flyout.light button {
+    color: #000;
+}
+
+#profile.dark ul a,
+#menu-flyout.dark a,
+#menu-flyout.dark button {
+    color: #fff;
+}
+
+#profile ul a:after,
+#menu-flyout a:after,
+#menu-flyout button:after {
+    content: "";
+    display: block;
+    position: relative;
+    bottom: -2px;
+    width: 100%;
+    height: 1px;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 500ms;
+}
+
+#profile.light ul a:after,
+#menu-flyout.light a:after,
+#menu-flyout.light button:after {
+    background: #000;
+}
+
+#profile.dark ul a:after,
+#menu-flyout.dark a:after,
+#menu-flyout.dark button:after {
+    background: #fff;
+}
+
+#profile ul li:hover a:after,
+#menu-flyout .menu:hover a:after,
+#menu-flyout .menu:hover button:after {
+    opacity: 1;
+}
+
+#main-body {
+    margin: 20px 20px 120px;
+}
+
+footer {
+    height: 100px;
+    width: 100vw;
+    padding: 20px;
+}
+
+footer.light {
+    background: linear-gradient(145deg, #287c71, #216861);
+    color: #000;
+}
+
+footer.dark {
+    background: linear-gradient(145deg, #44296c, #19003f);
+    color: #fff;
+}
+
+footer h4 {
+    text-align: center;
+}
+
+@media (max-width: 1025px) {
+    header {
+        height: 98px;
+        box-shadow: 0 3px 4px #000;
+    }
+
+    header > div {
+        margin: 0 19px;
+    }
+
+    #logo img {
+        height: 68px;
+    }
+
+    #profile ul {
+        font-size: 14px;
+    }
+
+    #auth-gate button {
+        font-size: 14px;
+    }
+
+    #menu-burger img {
+        width: 58px;
+        height: 58px;
+    }
+
+    #menu-flyout.active {
+        padding: 38px 180px 38px 38px;
+    }
+
+    #menu-flyout.active a {
+        font-size: 14px;
+    }
+
+    .menu {
+        margin-bottom: 18px;
+    }
+
+    .menu-division {
+        margin-bottom: 18px;
+    }
+
+    #menu-flyout button {
+        font-size: 14px;
+    }
+
+    #main-body {
+        padding: 20px 20px 100px;
+    }
+
+    footer h4 {
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 769px) {
+    header {
+        height: 96px;
+        box-shadow: 0 2.5px 4px #000;
+    }
+
+    header > div {
+        margin: 0 18px;
+    }
+
+    #logo {
+        flex-basis: 50%;
+        justify-content: flex-start;
+        margin-left: 10px;
+    }
+
+    #logo img {
+        height: 66px;
+    }
+
+    #profile {
+        display: none;
+    }
+
+    #profile ul {
+        font-size: 12px;
+    }
+
+    #auth-gate {
+        display: none;
+    }
+
+    #menu-burger {
+        flex-basis: 50%;
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        margin-right: 10px;
+    }
+
+    #menu-burger img {
+        width: 54px;
+        height: 54px;
+    }
+
+    #menu-flyout.active {
+        padding: 36px 160px 36px 36px;
+    }
+
+    #menu-flyout.active a {
+        font-size: 12px;
+    }
+
+    .menu {
+        margin-bottom: 16px;
+    }
+
+    .menu-division {
+        margin-bottom: 16px;
+    }
+
+    #menu-flyout button {
+        font-size: 12px;
+    }
+
+    #main-body {
+        padding: 15px 15px 80px;
+    }
+
+    footer h4 {
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 426px) {
+    header {
+        height: 94px;
+        box-shadow: 0 2px 4px #000;
+    }
+
+    header > div {
+        margin: 0 16px;
+    }
+
+    #logo img {
+        height: 64px;
+    }
+
+    #menu-burger img {
+        width: 50px;
+        height: 50px;
+    }
+
+    #menu-flyout.active {
+        padding: 34px 140px 34px 34px;
+        box-shadow: 0 2px 4px #000;
+    }
+
+    #menu-flyout.active a {
+        font-size: 10px;
+    }
+
+    .menu {
+        margin-bottom: 14px;
+    }
+
+    .menu-division {
+        margin-bottom: 14px;
+    }
+
+    #menu-flyout button {
+        font-size: 10px;
+    }
+
+    #main-body {
+        padding: 10px 10px;
+    }
+
+    footer h4 {
+        font-size: 10px;
+    }
+}
+
+/* Built-in CSS */
+
+#blazor-error-ui {
+    background: lightyellow;
+    bottom: 0;
+    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
+    display: none;
+    left: 0;
+    padding: 0.6rem 1.25rem 0.7rem 1.25rem;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+}
+
+#blazor-error-ui .dismiss {
+    cursor: pointer;
+    position: absolute;
+    right: 0.75rem;
+    top: 0.5rem;
+}
+
+/* End Built-in CSS */

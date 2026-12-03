@@ -1,0 +1,345 @@
+﻿@page "/homecareapplicant/{id:int}"
+@implements IAsyncDisposable
+@attribute [Authorize]
+@attribute [StreamRendering]
+
+<PageTitle>@PageTitles.Applicant</PageTitle>
+
+<SectionContent SectionName="top">
+    <div id="top"></div>
+</SectionContent>
+
+@if (ErrorMessage != null)
+{
+    <div class="error-msg">
+        @ErrorMessage
+    </div>
+}
+
+@if (_isDataLoading)
+{
+    <div class="just-text
+        @ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)">
+        Loading...
+    </div>
+}
+else if (Applicant == null)
+{
+    <div class="just-text
+        @ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)">
+        No Data
+    </div>
+}
+else
+{
+    <div id="home-care-service" class="@ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)">
+        <div class="service-profile">
+            <a href="@(Applicant?.Image ?? "/img/default-img.png")" target="_blank">
+                <img src="@(Applicant?.Image ?? "/img/default-img.png")" alt="Service Image" />
+            </a>
+            <div>
+                <div class="service-name">@Applicant?.Name</div>
+                <div class="service-desc">Category: @Applicant?.CategoryName</div>
+                <div class="service-desc">@(Applicant?.IsPerson == true ? "Person" : "Company")</div>
+                <div class="service-desc">@Applicant?.Price.ToString("C2")</div>
+                @if (Applicant?.IsPerson == true)
+                {
+                    <div class="service-desc">@(DateTime.Now.Year - Applicant.DOB.Year) Yrs Old</div>
+                }
+                <div class="service-desc">@Applicant?.ContactNumber</div>
+                @if (Applicant?.Email != null)
+                {
+                    <div class="service-desc">@Applicant.Email</div>
+                }
+                <div class="service-desc">@Applicant?.Address</div>
+            </div>
+        </div>
+        <div class="service-providers">
+            <div class="service-status">
+                @(Applicant?.IsNotAvailable == false ? "Available" : "Hired")
+            </div>
+            <div class="service-booker @ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)">
+                @if (Applicant?.IsNotAvailable == false)
+                {
+                    <button @onclick="BookMethod" disabled="@_isLoading">Book</button>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+<Form FormTitle="Booking Form" FormSubmit="FormSubmitMethodAsync" />
+
+<SectionContent SectionName="bottom">
+    <a class="in-footer
+        @ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)"
+    href="@(NavMngr.Uri.Contains("#top") ? NavMngr.Uri : $"{NavMngr.Uri}#top")"
+    title="Go to top">
+        ⇑
+    </a>
+</SectionContent>
+
+<Loader Cancel="CancelLoadingAsync" />
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    [CascadingParameter]
+    private CascadingAppState? AppState { get; set; }
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthenticationState { get; set; }
+
+    [Inject]
+    private IThemeProvider ThemeProv { get; set; } = default!;
+
+    [Inject]
+    private ILoaderService LoadSrvc { get; set; } = default!;
+
+    [Inject]
+    private IHomeCareApplicantService HomeCareAplSrvc { get; set; } = default!;
+
+    [Inject]
+    private IServiceBookingService SrvcBookSrvc { get; set; } = default!;
+
+    [Inject]
+    private IFormService FormSrvc { get; set; } = default!;
+
+    [Inject]
+    private IToastService ToastSrvc { get; set; } = default!;
+
+    [Inject]
+    private ITransactionService TransSrvc { get; set; } = default!;
+
+    [Inject]
+    private NavigationManager NavMngr { get; set; } = default!;
+
+    [Inject]
+    private UserManager<AppUser> UserMngr { get; set; } = default!;
+
+    private ApplicantDto? Applicant { get; set; }
+
+    private AppUser? AppUser { get; set; }
+
+    private string? ErrorMessage { get; set; }
+
+    private bool _isLoading = false;
+
+    private bool _isDataLoading;
+
+    private CancellationTokenSource? _cancelSrc;
+
+    protected override Task OnInitializedAsync()
+    {
+        _cancelSrc = new CancellationTokenSource();
+
+        return Task.CompletedTask;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await SetHomeCareDataAsync(Id);
+            await SetAppUserDataAsync();
+        }
+    }
+
+    private async Task SetHomeCareDataAsync(int id)
+    {
+        if (!_isDataLoading)
+        {
+            _isDataLoading = true;
+            ReusableCancelSrc();
+            LoadSrvc.OnLoadHandler();
+
+            try
+            {
+                Applicant = await HomeCareAplSrvc.GetByIdAsync(id, _cancelSrc!.Token);
+            }
+            catch (OperationCanceledException) {}
+            catch (Exception)
+            {
+                ErrorMessage = SharedMessages.CommonError;
+            }
+            finally
+            {
+                _isDataLoading = false;
+                LoadSrvc.OnUnloadHandler();
+            }            
+        }
+    }
+
+    private async Task SetAppUserDataAsync()
+    {
+        if (!_isDataLoading)
+        {
+            _isDataLoading = true;
+            ReusableCancelSrc();
+            LoadSrvc.OnLoadHandler();
+
+            try
+            {
+                _cancelSrc!.Token!.ThrowIfCancellationRequested();
+
+                var userId = (await AuthenticationState!).User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+                AppUser = await UserMngr.FindByIdAsync(userId!);
+            }
+            catch (OperationCanceledException) { }
+            catch (Exception)
+            {
+                ErrorMessage = SharedMessages.CommonError;
+            }
+            finally
+            {
+                _isDataLoading = false;
+                LoadSrvc.OnUnloadHandler();
+            }
+        }
+    }
+
+    private void BookMethod()
+    {
+        ErrorMessage = null;
+        FormSrvc.OnFormOpenHandler();
+    }
+
+    private async Task FormSubmitMethodAsync(BookingDto? dto)
+    {
+        if (!_isLoading)
+        {
+            _isLoading = true;
+            ReusableCancelSrc();
+            LoadSrvc.OnLoadHandler();
+
+            try
+            {
+                CancellationToken cancelToken = _cancelSrc!.Token;
+
+                if (AppUser!.Id == Applicant!.AppUserId)
+                {
+                    ToastSrvc.OnNotifyHandler(CommandEnum.Book, ToastStateEnum.Failed);
+
+                    ErrorMessage = "You cannot hire yourself.";
+                    return;
+                }
+
+                if (string.IsNullOrWhiteSpace(AppUser!.PhoneNumber) ||
+                    string.IsNullOrWhiteSpace(AppUser!.Address))
+                {
+                    ToastSrvc.OnNotifyHandler(CommandEnum.Book, ToastStateEnum.Failed);
+
+                    ErrorMessage = "Complete your profile first.";
+                    return;
+                }
+
+                if (AppUser!.DOB == default(DateTime) ||
+                    AppUser.DOB.CompareTo(DateTime.Now) > 0 ||
+                    (DateTime.Now.Year - AppUser.DOB.Year) <= 7)
+                {
+                    ToastSrvc.OnNotifyHandler(CommandEnum.Book, ToastStateEnum.Failed);
+
+                    ErrorMessage = "You are not allowed to book.";
+                    return;
+                }
+
+                if (await CheckIfApplicantIsNotAvailableAsync(Applicant!.Id, cancelToken))
+                {
+                    ToastSrvc.OnNotifyHandler(CommandEnum.Book, ToastStateEnum.Failed);
+
+                    ErrorMessage = "Sorry! Another user might have already hired the applicant. Refresh to continue.";
+                    return;
+                }
+
+                BookingModel? result = await SrvcBookSrvc.AddBookAndUpdateApplicantAvailabilityAsync(dto!, Applicant!, cancelToken);
+                if (result != null)
+                {
+                    await AddTransactionsAsync(Applicant!, result!, AppUser!.Id, cancelToken);
+
+                    ToastSrvc.OnNotifyHandler(CommandEnum.Book, ToastStateEnum.Success);
+
+                    AppState!.ReceiverIdForNotification = Applicant!.AppUserId;
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                ToastSrvc.OnNotifyHandler(CommandEnum.Book, ToastStateEnum.Cancelled);
+            }
+            catch (Exception)
+            {
+                ErrorMessage = SharedMessages.CommonError;
+            }
+            finally
+            {
+                _isLoading = false;
+                LoadSrvc.OnUnloadHandler();
+            }
+        }
+    }
+
+    private async Task<bool> CheckIfApplicantIsNotAvailableAsync(int aplId, CancellationToken cToken)
+    {
+        cToken.ThrowIfCancellationRequested();
+
+        await SetHomeCareDataAsync(aplId);
+
+        return Applicant!.IsNotAvailable;
+    }
+
+    private async Task AddTransactionsAsync(ApplicantDto apl, BookingModel book, string senderId, CancellationToken cToken)
+    {
+        try
+        {
+            var notif = new NotificationDto
+                {
+                    ReceiverId = apl.AppUserId,
+                    SenderId = senderId,
+                    MessageTitle = "Transaction",
+                    MessageContent = "Key=TransactionMessage",
+                    IsRead = false,
+                    TargetUrl = "/profile/view?name={0}&tid={1}",
+                    TimeStamp = DateTime.Now,
+                    BookingModelId = book.Id
+                };
+
+            await TransSrvc.AddTransactionAsync(notif!, cToken);
+        }
+        catch (Exception ex)
+        {
+            throw new Exception(ex.Message);
+        }
+    }
+
+    private void ReusableCancelSrc()
+    {
+        if (_cancelSrc!.IsCancellationRequested == true)
+        {
+            _cancelSrc = new();
+        }
+    }
+
+    private async Task CancelLoadingAsync()
+    {
+        await _cancelSrc!.CancelAsync();
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        if (_cancelSrc != null)
+        {
+            _cancelSrc.Cancel();
+            _cancelSrc.Dispose();
+        }
+
+        if (Applicant != null) Applicant = null;
+        if (AppUser != null) AppUser = null;
+
+        AppState = null;
+        AuthenticationState = null;
+        ErrorMessage = null;
+
+        return ValueTask.CompletedTask;
+    }
+}

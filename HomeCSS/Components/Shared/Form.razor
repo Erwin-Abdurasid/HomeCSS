@@ -1,0 +1,135 @@
+﻿@implements IAsyncDisposable
+
+<div id="form-data" class="@(IsActive ? "active" : "")
+    @ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)">
+    <EditForm id="custom-form" FormName="data-name" Model="BookingModel" OnValidSubmit="BookedDoneAsync">
+        <h2 class="form-title">@FormTitle</h2>
+        <DataAnnotationsValidator></DataAnnotationsValidator>
+        <div>
+            <InputNumber @bind-Value="BookingModel!.Id" hidden />
+        </div>
+        <div class="form-group">
+            <div>
+                <label for="form-date">Date:</label>
+            </div>
+            <div>
+                <InputDate id="form-date" @bind-Value="BookingModel!.WorkingDate" />
+                <ValidationMessage For="() => BookingModel!.WorkingDate" />
+            </div>
+        </div>
+        <div class="form-group">
+            <div>
+                <label for="form-location">Location:</label>
+            </div>
+            <div>
+                <InputText id="form-location" @bind-Value="BookingModel!.Location" />
+                <ValidationMessage For="() => BookingModel!.Location" />
+            </div>
+        </div>
+        <div class="form-group">
+            <div>
+                <label for="form-is-one-time">One Time?</label>
+            </div>
+            <div>
+                <InputCheckbox id="form-is-one-time" @bind-Value="BookingModel!.Is1Time" />
+                <ValidationMessage For="() => BookingModel!.Is1Time" />
+            </div>
+        </div>
+        <div>
+            <button type="submit" disabled="@_isLoading">
+                Submit
+            </button>
+        </div>
+    </EditForm>
+</div>
+<div class="remover @(IsActive ? "active" : "")" @onclick="CloseForm"></div>
+<br/>
+
+@code {
+    [SupplyParameterFromForm(FormName = "data-name")]
+    private BookingDto? BookingModel { get; set; }
+
+    [CascadingParameter]
+    public CascadingAppState? AppState { get; set; }
+
+    [Parameter]
+    public string? FormTitle { get; set; }
+
+    [Parameter]
+    public EventCallback<BookingDto> FormSubmit { get; set; }
+
+    [Inject]
+    private IFormService FormSrvc { get; set; } = default!;
+
+    [Inject]
+    private IThemeProvider ThemeProv { get; set; } = default!;
+
+    private bool IsActive { get; set; }
+
+    private bool _isLoading;
+
+    protected override void OnInitialized()
+    {
+        SetData();
+        SetFormHandlers();
+    }
+
+    private void SetData()
+    {
+        BookingModel ??= new();
+        BookingModel.WorkingDate = DateTime.Now;
+    }
+
+    private void SetFormHandlers()
+    {
+        FormSrvc.SetOnFormOpenHandler(OpenForm);
+    }
+
+    private void OpenForm(object? sender, EventArgs e)
+    {
+        IsActive = true;
+
+        StateHasChanged();
+    }
+
+    private void CloseForm()
+    {
+        IsActive = false;
+    }
+
+    private async Task BookedDoneAsync()
+    {
+        if (!_isLoading)
+        {
+            _isLoading = true;
+
+            try
+            {
+                BookingModel!.BookAt = DateTime.Now;
+                BookingModel!.Status = StatusEnum.Waiting;
+
+                await FormSubmit.InvokeAsync(BookingModel);
+
+                SetData();
+
+                CloseForm();
+            }
+            finally
+            {
+                _isLoading = false;
+            }
+        }
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        FormSrvc.UnsetOnFormOpenHandler(OpenForm);
+
+        if (BookingModel != null) BookingModel = null;
+
+        FormTitle = null;
+        AppState = null;
+
+        return ValueTask.CompletedTask;
+    }
+}

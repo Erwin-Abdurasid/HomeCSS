@@ -1,0 +1,123 @@
+﻿@inherits LayoutComponentBase
+@implements IAsyncDisposable
+
+<SectionOutlet SectionName="top"/>
+
+<div class="container @ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)">
+    <header class="@ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)">
+        <div>
+            <div id="logo">
+                <a href="/"><img src="/icons/android-chrome-512x512.png" alt="Icon" /></a>
+            </div>
+            <div id="profile" class="@ThemeProv.ThemeBgClassProvider(AppState.ThemeBg)">
+                <ul>
+                    <li><a href="/profile" title="Profile">Profile</a></li>
+                    <li>
+                        <span class="@(AppState.AreThereAnyUnreadNotifsResult ? "red-dot" : "no-red-dot")"></span>
+                        <a href="/transactions" title="Transactions">Transactions</a>
+                    </li>
+                    <li><a href="/settings" title="Settings">Settings</a></li>
+                    <li><a href="/privacy" title="Privacy">Privacy</a></li>
+                </ul>
+            </div>
+            <div id="auth-gate" class="@ThemeProv.ThemeBgClassProvider(AppState.ThemeBg)">
+                <form action="/account/logout" method="post">
+                    <AntiforgeryToken />
+                    <button type="submit">
+                        Log&nbsp;out
+                    </button>
+                </form>
+            </div>
+            <div id="menu-burger">
+                @if (ThemeProv.ThemeBgClassProvider(AppState.ThemeBg) == "light")
+                {
+                    <img src="/svg/menuHamburger.svg" alt="Menu Burger" @onclick="OpenMenuFlyout" />
+                }
+                else
+                {
+                    <img src="/svg/menuHamburger_dark.svg" alt="Menu Burger" @onclick="OpenMenuFlyout" />
+                }
+            </div>
+        </div>
+    </header>
+
+    <div id="menu-flyout" class="@(IsActive ? "active" : "")
+        @ThemeProv.ThemeBgClassProvider(AppState.ThemeBg)">
+        <div class="menu">
+            <a href="/profile" title="Profile">Profile</a>
+        </div>
+        <div class="menu">
+            <span class="@(AppState.AreThereAnyUnreadNotifsResult ? "red-dot" : "no-red-dot")"></span>
+            <a href="/transactions" title="Transactions">Transactions</a>
+        </div>
+        <div class="menu">
+            <a href="/settings" title="Settings">Settings</a>
+        </div>
+        <div class="menu">
+            <a href="/privacy" title="Privacy">Privacy</a>
+        </div>
+        <div class="menu-division"></div>
+        <div class="menu">
+            <form action="/account/logout" method="post">
+                <AntiforgeryToken />
+                <button type="submit">
+                    Log&nbsp;out
+                </button>
+            </form>
+        </div>
+    </div>
+    <div class="remover @(IsActive ? "active" : "")" @onclick="CloseMenuFlyout"></div>
+
+    <div id="main-body">
+        @Body
+    </div>
+
+    <footer class="@ThemeProv.ThemeBgClassProvider(AppState.ThemeBg)">
+        <h4>&copy; @CurrentDate.Year</h4>
+        <SectionOutlet SectionName="bottom" />
+    </footer>
+
+    <Toast />
+</div>
+
+<div id="blazor-error-ui">
+    An unhandled error has occurred.
+    <a href="" class="reload">Reload</a>
+    <a class="dismiss">🗙</a>
+</div>
+
+@code {
+    [CascadingParameter]
+    private CascadingAppState? AppState { get; set; }
+
+    [Inject]
+    private IThemeProvider ThemeProv { get; set; } = default!;
+
+    private DateTime CurrentDate { get; set; }
+
+    private bool IsActive { get; set; }
+
+    protected override Task OnInitializedAsync()
+    {
+        CurrentDate = DateTime.Now;
+
+        return Task.CompletedTask;
+    }
+
+    private void OpenMenuFlyout()
+    {
+        IsActive = true;
+    }
+
+    private void CloseMenuFlyout()
+    {
+        IsActive = false;
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        AppState = null;
+
+        return ValueTask.CompletedTask;
+    }
+}

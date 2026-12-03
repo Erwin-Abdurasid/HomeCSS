@@ -1,0 +1,655 @@
+﻿@page "/profile"
+@implements IAsyncDisposable
+@attribute [Authorize]
+
+<PageTitle>@PageTitles.Profile</PageTitle>
+
+<SectionContent SectionName="top">
+    <div id="top"></div>
+</SectionContent>
+
+@if (ErrorMessage != null)
+{
+    <div class="error-msg">
+        @ErrorMessage
+    </div>
+}
+
+@if (_isDataLoading)
+{
+    <div class="just-text
+        @ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)">
+        Loading...
+    </div>
+}
+else if (AppUser == null)
+{
+    <div class="just-text
+        @ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)">
+        No Data
+    </div>
+}
+else
+{
+    <div id="home-care-service" class="@ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)">
+        <div class="service-profile profile">
+            <a href="@(AppUser.Image ?? "/img/default-profile.png")" target="_blank">
+                <img class="profile-photo" src="@(AppUser.Image ?? "/img/default-profile.png")" alt="User Photo" />
+            </a>
+            <div class="upload-profile">
+                <label for="upload-profile-id">
+                    <img src="/svg/edit-2-svgrepo-com_for_profile.svg" alt="Edit" title="Edit" />
+                </label>
+                <InputFile id="upload-profile-id" OnChange="Open_UploadProfileAsync" hidden accept=".png, .jpg, .jpeg" />
+            </div>
+            <div>
+                <div class="service-name">@(string.IsNullOrWhiteSpace(AppUser.Name) ? AppUser.UserName : AppUser.Name)</div>
+                <div class="service-name">(@AppUser.UserName)</div>
+                <div class="service-desc">@(IsApplicant == false ?
+                    (IsAdmin == false ? "Customer" : "Administrator") : "Service Provider")</div>
+                @if (AppUser.DOB != default(DateTime) &&
+            AppUser.DOB.CompareTo(DateTime.Now) < 0 &&
+            (DateTime.Now.Year - AppUser.DOB.Year) >= 7)
+                {
+                    <div class="service-desc">Age: @(DateTime.Now.Year - AppUser.DOB.Year) Yrs Old</div>
+                }
+                @if (!string.IsNullOrWhiteSpace(AppUser.Email))
+                {
+                    <div class="service-desc">Email Address: @AppUser.Email</div>
+                }
+                @if (!string.IsNullOrWhiteSpace(AppUser.PhoneNumber))
+                {
+                    <div class="service-desc">Phone Number: @AppUser.PhoneNumber</div>
+                }
+                @if (!string.IsNullOrWhiteSpace(@AppUser.Address))
+                {
+                    <div class="service-desc">Address: @AppUser.Address</div>
+                }
+            </div>
+        </div>
+        <div class="service-providers">
+            <div class="manage-box-opener">
+                <div class="manage-box-label">Manage Name</div>
+                <div class="opener">
+                    @if (!OpenManageName)
+                    {
+                        <label class="add" for="manage-name">(+)</label>
+                    }
+                    else
+                    {
+                        <label class="minus" for="manage-name">(-)</label>
+                    }
+                    <InputCheckbox @bind-Value="OpenManageName" hidden id="manage-name" />
+                </div>
+            </div>
+            <div class="manage-contact-number-box @(OpenManageName ? "" : "close")">
+                <table class="manage-table">
+                    <tr>
+                        <td>
+                            <InputText @bind-Value="ViewModel!.FirstNameInput" disabled="@NameDisabler" placeholder="First Name" />
+                            <InputText @bind-Value="ViewModel!.MiddleNameInput" disabled="@NameDisabler" placeholder="Middle Name" />
+                            <InputText @bind-Value="ViewModel!.LastNameInput" disabled="@NameDisabler" placeholder="Last Name" />
+                        </td>
+                        <td>
+                            <button @onclick="() => NameDisabler = false">
+                                <img src="/svg/edit-2-svgrepo-com.svg" alt="Edit" title="Edit" />
+                            </button>
+                        </td>
+                        <td>
+                            <button @onclick="() => ViewModel!.SetNameToText(string.Empty)">
+                                <img src="/svg/delete-1487-svgrepo-com.svg" alt="Remove" title="Remove" />
+                            </button>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div class="manage-box-opener">
+                <div class="manage-box-label">Manage Date of Birth</div>
+                <div class="opener">
+                    @if (!OpenManageDOB)
+                    {
+                        <label class="add" for="manage-dob">(+)</label>
+                    }
+                    else
+                    {
+                        <label class="minus" for="manage-dob">(-)</label>
+                    }
+                    <InputCheckbox @bind-Value="OpenManageDOB" hidden id="manage-dob" />
+                </div>
+            </div>
+            <div class="manage-dob-box @(OpenManageDOB ? "" : "close")">
+                <table class="manage-table">
+                    <tr>
+                        <td>
+                            <InputDate @bind-Value="ViewModel!.DOBInput" disabled="@DOBDisabler" placeholder="Date of Birth" />
+                        </td>
+                        <td>
+                            <button @onclick="() => DOBDisabler = false">
+                                <img src="/svg/edit-2-svgrepo-com.svg" alt="Edit" title="Edit" />
+                            </button>
+                        </td>
+                        <td>
+                            <button @onclick="() => ViewModel!.DOBInput = DateTime.Now">
+                                <img src="/svg/delete-1487-svgrepo-com.svg" alt="Remove" title="Remove" />
+                            </button>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div class="manage-box-opener">
+                <div class="manage-box-label">Manage Contact Number</div>
+                <div class="opener">
+                    @if (!OpenManageContactNumber)
+                    {
+                        <label class="add" for="manage-contact-number">(+)</label>
+                    }
+                    else
+                    {
+                        <label class="minus" for="manage-contact-number">(-)</label>
+                    }
+                    <InputCheckbox @bind-Value="OpenManageContactNumber" hidden id="manage-contact-number" />
+                </div>
+            </div>
+            <div class="manage-contact-number-box @(OpenManageContactNumber ? "" : "close")">
+                <table class="manage-table">
+                    <tr>
+                        <td><InputText @bind-Value="ViewModel!.ContactNumberInput" disabled="@ContactNumberDisabler" /></td>
+                        <td>
+                            <button @onclick="() => ContactNumberDisabler = false">
+                                <img src="/svg/edit-2-svgrepo-com.svg" alt="Edit" title="Edit" />
+                            </button>
+                        </td>
+                        <td>
+                            <button @onclick="() => ViewModel!.ContactNumberInput = string.Empty">
+                                <img src="/svg/delete-1487-svgrepo-com.svg" alt="Remove" title="Remove" />
+                            </button>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div class="manage-box-opener">
+                <div class="manage-box-label">Manage Email Address</div>
+                <div class="opener">
+                    @if (!OpenManageEmailAddress)
+                    {
+                        <label class="add" for="manage-email-address">(+)</label>
+                    }
+                    else
+                    {
+                        <label class="minus" for="manage-email-address">(-)</label>
+                    }
+                    <InputCheckbox @bind-Value="OpenManageEmailAddress" hidden id="manage-email-address" />
+                </div>
+            </div>
+            <div class="manage-email-address-box @(OpenManageEmailAddress ? "" : "close")">
+                <table class="manage-table">
+                    <tr>
+                        <td><InputText @bind-Value="ViewModel!.EmailAddressInput" disabled="@EmailAddressDisabler" placeholder="(Optional)" /></td>
+                        <td>
+                            <button @onclick="() => EmailAddressDisabler = false">
+                                <img src="/svg/edit-2-svgrepo-com.svg" alt="Edit" title="Edit" />
+                            </button>
+                        </td>
+                        <td>
+                            <button @onclick="() => ViewModel!.EmailAddressInput = string.Empty">
+                                <img src="/svg/delete-1487-svgrepo-com.svg" alt="Remove" title="Remove" />
+                            </button>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div class="manage-box-opener">
+                <div class="manage-box-label">Manage Address</div>
+                <div class="opener">
+                    @if (!OpenManageAddress)
+                    {
+                        <label class="add" for="manage-address">(+)</label>
+                    }
+                    else
+                    {
+                        <label class="minus" for="manage-address">(-)</label>
+                    }
+                    <InputCheckbox @bind-Value="OpenManageAddress" hidden id="manage-address" />
+                </div>
+            </div>
+            <div class="manage-address-box @(OpenManageAddress ? "" : "close")">
+                <table class="manage-table">
+                    <tr>
+                        <td>
+                            <InputText @bind-Value="ViewModel!.HomeNoAddressInput" disabled="@AddressDisabler" placeholder="Home Number" />
+                            <InputText @bind-Value="ViewModel!.StreetAddressInput" disabled="@AddressDisabler" placeholder="Street" />
+                            <InputText @bind-Value="ViewModel!.BrgyAddressInput" disabled="@AddressDisabler" placeholder="Baranggay" />
+                            <InputText @bind-Value="ViewModel!.CityAddressInput" disabled="@AddressDisabler" placeholder="City" />
+                            <InputText @bind-Value="ViewModel!.ProvAddressInput" disabled="@AddressDisabler" placeholder="Province" />
+                        </td>
+                        <td>
+                            <button @onclick="() => AddressDisabler = false">
+                                <img src="/svg/edit-2-svgrepo-com.svg" alt="Edit" title="Edit" />
+                            </button>
+                        </td>
+                        <td>
+                            <button @onclick="() => ViewModel!.SetAddressToText(string.Empty)">
+                                <img src="/svg/delete-1487-svgrepo-com.svg" alt="Remove" title="Remove" />
+                            </button>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div class="manage-box-opener">
+                <div class="manage-box-label">Manage Profile</div>
+                <div class="opener">
+                    @if (!OpenManageProfile)
+                    {
+                        <label class="add" for="manage-profile">(+)</label>
+                    }
+                    else
+                    {
+                        <label class="minus" for="manage-profile">(-)</label>
+                    }
+                    <InputCheckbox @bind-Value="OpenManageProfile" hidden id="manage-profile" />
+                </div>
+            </div>
+            <div class="manage-profile-box @(OpenManageProfile ? "" : "close")">
+                <table class="manage-table">
+                    <tr>
+                        <td>
+                            <label class="red-txt" for="delete-profile">Delete Profile?</label>
+                        </td>
+                        <td colspan="2">
+                            <InputCheckbox class="curpoint" id="delete-profile" @bind-Value="ViewModel!.DeleteProfile" />
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <button class="profile-btn" @onclick="UpdateProfileAsync" disabled="@_isLoading">Update Profile</button>
+            <AuthorizeView Roles="Admin">
+                <Authorized>
+                    <button class="profile-btn admin" @onclick="GoToAdmin">Administration Dashboard</button>
+                </Authorized>
+            </AuthorizeView>
+        </div>
+    </div>
+}
+
+<SectionContent SectionName="bottom">
+    <a class="in-footer
+        @ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)"
+    href="@(NavMngr.Uri.Contains("#top") ? NavMngr.Uri : $"{NavMngr.Uri}#top")"
+    title="Go to top">
+        ⇑
+    </a>
+</SectionContent>
+
+<Loader Cancel="CancelLoadingAsync" />
+
+@code {
+    [CascadingParameter]
+    private CascadingAppState? AppState { get; set; }
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthState { get; set; }
+
+    [Inject]
+    private IThemeProvider ThemeProv { get; set; } = default!;
+
+    [Inject]
+    private IWebHostEnvironment WebHost { get; set; } = default!;
+
+    [Inject]
+    private NavigationManager NavMngr { get; set; } = default!;
+
+    [Inject]
+    private IHomeCareApplicantService HomeCareAplSrvc { get; set; } = default!;
+
+    [Inject]
+    private ILoaderService LoadSrvc { get; set; } = default!;
+
+    [Inject]
+    private IToastService ToastSrvc { get; set; } = default!;
+
+    [Inject]
+    private UserManager<AppUser> UserMngr { get; set; } = default!;
+
+    private const int MAX_FILE_SIZE = 1024 * 1024 * 5;
+
+    private AppUser? AppUser { get; set; }
+
+    private ManageProfileViewModel? ViewModel { get; set; }
+
+    private bool IsApplicant { get; set; }
+
+    private bool IsAdmin { get; set; }
+
+    private bool OpenManageContactNumber { get; set; }
+
+    private bool OpenManageEmailAddress { get; set; }
+
+    private bool OpenManageAddress { get; set; }
+
+    private bool OpenManageName { get; set; }
+
+    private bool OpenManageDOB { get; set; }
+
+    private bool OpenManageProfile { get; set; }
+
+    private bool ContactNumberDisabler { get; set; } = true;
+
+    private bool EmailAddressDisabler { get; set; } = true;
+
+    private bool AddressDisabler { get; set; } = true;
+
+    private bool NameDisabler { get; set; } = true;
+
+    private bool DOBDisabler { get; set; } = true;
+
+    private bool ProfileDisabler { get; set; } = true;
+
+    private string? ErrorMessage { get; set; }
+
+    private CancellationTokenSource? _cancelSrc;
+
+    private bool _isDataLoading;
+
+    private bool _isLoading;
+
+    protected override Task OnInitializedAsync()
+    {
+        _cancelSrc = new CancellationTokenSource();
+        ViewModel = new ManageProfileViewModel();
+
+        return Task.CompletedTask;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await SetProfileDataAsync();
+        }
+    }
+
+    private async Task SetProfileDataAsync()
+    {
+        if (!_isDataLoading)
+        {
+            _isDataLoading = true;
+            ReusableCancelSrc();
+            LoadSrvc.OnLoadHandler();
+
+            try
+            {
+                var cancelToken = _cancelSrc!.Token;
+                cancelToken.ThrowIfCancellationRequested();
+
+                var userId = (await AuthState!).User.FindFirstValue(ClaimTypes.NameIdentifier);
+                var userRole = (await AuthState!).User.FindFirstValue(ClaimTypes.Role);
+
+                IsApplicant = await HomeCareAplSrvc.FindIfApplicantWithUserIdExists(userId!, cancelToken);
+                IsAdmin = userRole == "Admin";
+
+                AppUser = await UserMngr.FindByIdAsync(userId!);
+
+                PopulateManageProfile(AppUser!);
+            }
+            catch (OperationCanceledException) {}
+            catch (Exception)
+            {
+                ErrorMessage = SharedMessages.CommonError;
+            }
+            finally
+            {
+                _isDataLoading = false;
+                LoadSrvc.OnUnloadHandler();
+            }            
+        }
+    }
+
+    private void PopulateManageProfile(AppUser appUser)
+    {
+        try
+        {
+            if (!string.IsNullOrEmpty(appUser.PhoneNumber))
+                ViewModel!.ContactNumberInput = appUser.PhoneNumber;
+
+            if (appUser.DOB != default(DateTime))
+                ViewModel!.DOBInput = appUser.DOB;
+
+            if (!string.IsNullOrEmpty(appUser.Email))
+                ViewModel!.EmailAddressInput = appUser.Email;
+
+            if (!string.IsNullOrEmpty(appUser.Name))
+                (ViewModel!.FirstNameInput, ViewModel!.MiddleNameInput, ViewModel!.LastNameInput) = 
+                    ManageProfileViewModel.SplitName(appUser.Name);
+
+            if (!string.IsNullOrEmpty(appUser.Address))
+                (ViewModel!.HomeNoAddressInput, ViewModel!.StreetAddressInput, ViewModel!.BrgyAddressInput, ViewModel!.CityAddressInput, ViewModel!.ProvAddressInput) =
+                    ManageProfileViewModel.SplitAddress(appUser.Address);
+        }
+        catch (Exception ex)
+        {
+            throw new Exception(ex.Message);
+        }
+    }
+
+    private async Task Open_UploadProfileAsync(InputFileChangeEventArgs args)
+    {
+        ErrorMessage = null;
+        ReusableCancelSrc();
+        LoadSrvc.OnLoadHandler();
+
+        try
+        {
+            var file = args.File;
+
+            if (file != null)
+            {
+                var fileValidator = new FileExtensionsAttribute
+                {
+                    Extensions = "jpg, jpeg, png",
+                };
+
+                if (!fileValidator.IsValid(file.Name))
+                {
+                    ErrorMessage = string.Format(fileValidator.ErrorMessage!, "File", "jpg, png");
+
+                    ToastSrvc.OnNotifyHandler(CommandEnum.Update_Profile, ToastStateEnum.Failed);
+
+                    return;
+                }
+
+                if (file.Size > MAX_FILE_SIZE)
+                {
+                    ErrorMessage = "The file exceeds the limit, which is 5 MB.";
+
+                    ToastSrvc.OnNotifyHandler(CommandEnum.Update_Profile, ToastStateEnum.Failed);
+
+                    return;
+                }
+
+                string filename = Path.ChangeExtension(Path.GetTempFileName(), Path.GetExtension(file.Name));
+
+                var newFile = Path.Combine(WebHost.WebRootPath, "img", Path.GetFileName(filename));
+
+                using var fileStream = file.OpenReadStream(MAX_FILE_SIZE, _cancelSrc!.Token);
+                using var newFileStream = new FileStream(newFile, FileMode.Create);
+                await fileStream.CopyToAsync(newFileStream, _cancelSrc!.Token);
+
+                if (!string.IsNullOrEmpty(AppUser!.Image))
+                {
+                    string[] oldPaths = [WebHost.WebRootPath, .. AppUser!.Image.Split("/", StringSplitOptions.RemoveEmptyEntries)];
+
+                    var oldFile = Path.Combine(oldPaths);
+
+                    File.Delete(oldFile);
+                }
+
+                AppUser!.Image = $"/img/{Path.GetFileName(filename)}";
+
+                await UserMngr.UpdateAsync(AppUser!);
+
+                ToastSrvc.OnNotifyHandler(CommandEnum.Update_Profile, ToastStateEnum.Success);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            ToastSrvc.OnNotifyHandler(CommandEnum.Update_Profile, ToastStateEnum.Cancelled);
+        }
+        catch (Exception)
+        {
+            ErrorMessage = SharedMessages.CommonError;
+
+            ToastSrvc.OnNotifyHandler(CommandEnum.Update_Profile, ToastStateEnum.Failed);
+        }
+        finally
+        {
+            LoadSrvc.OnUnloadHandler();
+        }
+    }
+
+    private async Task UpdateProfileAsync()
+    {
+        ErrorMessage = null;
+        _isLoading = true;
+        ReusableCancelSrc();
+        LoadSrvc.OnLoadHandler();
+
+        try
+        {
+            if (ViewModel!.DeleteProfile == true && IsAdmin == false)
+            {
+                await UserMngr.DeleteAsync(AppUser!);
+
+                NavMngr.NavigateTo("/account/login", forceLoad: true);
+            }
+            else if (ViewModel!.DeleteProfile == true && IsAdmin == true)
+            {
+                ViewModel!.DeleteProfile = false;
+
+                ErrorMessage = "The admin account cannot and should not be deleted. Thank you!";
+                return;
+            }
+
+            _cancelSrc!.Token.ThrowIfCancellationRequested();
+
+            bool isThereAnyChanges = false;
+
+            if (ViewModel!.EmailAddressInput != AppUser!.Email)
+            {
+                var emailValidator = new EmailAddressAttribute();
+
+                if (ViewModel!.EmailAddressInput?.Length > 0 &&
+                    !emailValidator.IsValid(ViewModel!.EmailAddressInput))
+                {
+                    ErrorMessage = "The email address you inputted is invalid.";
+                    return;
+                }
+
+                AppUser!.Email = ViewModel!.EmailAddressInput;
+
+                isThereAnyChanges = true;
+            }
+
+            if (ViewModel!.ContactNumberInput != AppUser!.PhoneNumber)
+            {
+                var phoneValidator = new PhoneAttribute();
+
+                if (ViewModel!.ContactNumberInput?.Length > 0 &&
+                    !phoneValidator.IsValid(ViewModel!.ContactNumberInput))
+                {
+                    ErrorMessage = "The phone number you inputted is invalid.";
+                    return;
+                }
+
+                AppUser!.PhoneNumber = ViewModel!.ContactNumberInput;
+
+                isThereAnyChanges = true;
+            }
+
+            if (ViewModel!.DOBInput.CompareTo(AppUser!.DOB) != 0)
+            {
+                AppUser!.DOB = ViewModel!.DOBInput;
+
+                isThereAnyChanges = true;
+            }
+
+            if (ViewModel!.JoinName() != AppUser!.Name)
+            {
+                AppUser!.Name = ViewModel!.JoinName();
+
+                isThereAnyChanges = true;
+            }
+
+            if (ViewModel!.JoinAddress() != AppUser!.Address)
+            {
+                AppUser!.Address = ViewModel!.JoinAddress();
+
+                isThereAnyChanges = true;
+            }
+
+            if (isThereAnyChanges)
+            {
+                await UserMngr.UpdateAsync(AppUser!);
+
+                ToastSrvc.OnNotifyHandler(CommandEnum.Update_Profile, ToastStateEnum.Success);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            ToastSrvc.OnNotifyHandler(CommandEnum.Update_Profile, ToastStateEnum.Cancelled);
+        }
+        catch (Exception)
+        {
+            ErrorMessage = SharedMessages.CommonError;
+
+            ToastSrvc.OnNotifyHandler(CommandEnum.Update_Profile, ToastStateEnum.Failed);
+        }
+        finally
+        {
+            ContactNumberDisabler = true;
+            EmailAddressDisabler = true;
+            AddressDisabler = true;
+            NameDisabler = true;
+            DOBDisabler = true;
+
+            _isLoading = false;
+            LoadSrvc.OnUnloadHandler();
+        }
+    }
+
+    private void GoToAdmin()
+    {
+        NavMngr.NavigateTo("/admin");
+    }
+
+    private void ReusableCancelSrc()
+    {
+        if (_cancelSrc!.IsCancellationRequested == true)
+        {
+            _cancelSrc = new();
+        }
+    }
+
+    private async Task CancelLoadingAsync()
+    {
+        await _cancelSrc!.CancelAsync();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        AppState = null;
+        AuthState = null;
+
+        await ViewModel!.DisposeAsync();
+        ViewModel = null;
+
+        AppUser = null;
+
+        if (_cancelSrc != null)
+        {
+            await _cancelSrc.CancelAsync();
+            _cancelSrc.Dispose();
+        }
+
+        ErrorMessage = null;
+    }
+}

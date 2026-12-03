@@ -1,0 +1,189 @@
+﻿@page "/settings"
+@implements IAsyncDisposable
+@attribute [Authorize]
+
+<PageTitle>@PageTitles.Settings</PageTitle>
+
+<SectionContent SectionName="top">
+    <div id="top"></div>
+</SectionContent>
+
+@if (ErrorMessage != null)
+{
+    <div class="error-msg">
+        @ErrorMessage
+    </div>
+}
+
+@if (_isDataLoading)
+{
+    <div class="just-text
+        @ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)">
+        Loading...
+    </div>
+}
+else
+{
+    <div id="short-width-container" class="@ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)">
+        <h2>Settings</h2>
+
+        <h3>Theme</h3>
+        <div>
+            <InputCheckbox id="isDarkMode" @bind-value="IsDarkMode" @bind-value:after="SetNewThemeAsync" />
+            <label for="isDarkMode">Dark Mode</label>
+        </div>
+    </div>
+}
+
+<SectionContent SectionName="bottom">
+    <a class="in-footer
+        @ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)"
+    href="@(NavMngr.Uri.Contains("#top") ? NavMngr.Uri : $"{NavMngr.Uri}#top")"
+    title="Go to top">
+        ⇑
+    </a>
+</SectionContent>
+
+<Loader Cancel="CancelLoadingAsync" />
+
+@code {
+    [CascadingParameter]
+    private CascadingAppState? AppState { get; set; }
+
+    [Inject]
+    private IThemeProvider ThemeProv { get; set; } = default!;
+
+    [Inject]
+    private ILoaderService LoadSrvc { get; set; } = default!;
+
+    [Inject]
+    private NavigationManager NavMngr { get; set; } = default!;
+
+    [Inject]
+    private IJSRuntime JSRuntime { get; set; } = default!;
+
+    private string? ErrorMessage { get; set; }
+
+    private bool IsDarkMode { get; set; }
+
+    private bool _isDataLoading;
+
+    private CancellationTokenSource? _cancelSrc;
+
+    protected override Task OnInitializedAsync()
+    {
+        _cancelSrc = new CancellationTokenSource();
+
+        return Task.CompletedTask;
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await Init_IsDarkModeAsync(AppState!.ThemeBg);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await Init_InputSettingsAsync();
+        }
+    }
+
+    private Task Init_IsDarkModeAsync(ThemeColorMode colorMode)
+    {
+        IsDarkMode = colorMode == ThemeColorMode.Dark ? true : false;
+
+        return Task.CompletedTask;
+    }
+
+    private async Task Init_InputSettingsAsync()
+    {
+        if (!_isDataLoading)
+        {
+            _isDataLoading = true;
+            ReusableCancelSrc();
+            LoadSrvc.OnLoadHandler();
+
+            try
+            {
+                var cancellationToken = _cancelSrc!.Token;
+
+                if (IsDarkMode)
+                {
+                    await JSRuntime.InvokeVoidAsync("check_isDarkMode_input", cancellationToken);
+                }
+                else
+                {
+                    await JSRuntime.InvokeVoidAsync("unCheck_isDarkMode_input", cancellationToken);
+                }
+            }
+            catch (OperationCanceledException) { }
+            catch (Exception)
+            {
+                ErrorMessage = SharedMessages.CommonError;
+            }
+            finally
+            {
+                _isDataLoading = false;
+                LoadSrvc.OnUnloadHandler();
+            }
+        }
+    }
+
+    private async Task SetNewThemeAsync()
+    {
+        ReusableCancelSrc();
+        LoadSrvc.OnLoadHandler();
+
+        try
+        {
+            await JSRuntime.InvokeVoidAsync("localStorage.setItem", _cancelSrc!.Token, $"{nameof(IsDarkMode)}", $"{IsDarkMode}");
+
+            if (IsDarkMode)
+            {
+                AppState!.ThemeBg = ThemeColorMode.Dark;
+            }
+            else
+            {
+                AppState!.ThemeBg = ThemeColorMode.Light;
+            }
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception)
+        {
+            ErrorMessage = SharedMessages.CommonError;
+        }
+        finally
+        {
+            LoadSrvc.OnUnloadHandler();
+        }
+    }
+
+    private void ReusableCancelSrc()
+    {
+        if (_cancelSrc!.IsCancellationRequested == true)
+        {
+            _cancelSrc = new();
+        }
+    }
+
+    private async Task CancelLoadingAsync()
+    {
+        await _cancelSrc!.CancelAsync();
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        if (_cancelSrc != null)
+        {
+            _cancelSrc.Cancel();
+            _cancelSrc.Dispose();
+        }
+
+        AppState = null;
+        ErrorMessage = null;
+
+        return ValueTask.CompletedTask;
+    }
+}

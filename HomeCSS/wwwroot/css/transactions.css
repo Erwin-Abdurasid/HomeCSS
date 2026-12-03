@@ -1,0 +1,145 @@
+﻿.notif-container {
+    padding: 10px;
+}
+
+.notif-container a {
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.notif-container.light a {
+    color: black;
+}
+
+.notif-container.dark a {
+    color: white;
+}
+
+.notif {
+    margin-bottom: 10px;
+    padding: 10px;
+    border-radius: 10px;
+    line-height: 18px;
+}
+
+.notif-container.light .notif {
+    background-color: white;
+    box-shadow: 2px 2px 10px #164441;
+}
+
+.notif-container.dark .notif {
+    background-color: #555;
+    box-shadow: 2px 2px 10px #555;
+}
+
+.notif label {
+    cursor: pointer;
+}
+
+.notif label.title {
+    font-size: 20px;
+}
+
+.notif-container.light .notif label.content {
+    color: #333;
+}
+
+.notif-container.dark .notif label.content {
+    color: #eee;
+}
+
+.notif label.time-stamp {
+    font-size: 10px;
+}
+
+.notif-container.light .read {
+    box-shadow: none;
+    border: 1px solid #164441;
+}
+
+.notif-container.dark .read {
+    box-shadow: none;
+    border: 1px solid #555;
+}
+
+.notif-container.light .to-read {
+    background-color: lightgreen !important;
+}
+
+.notif-container.dark .to-read {
+    background-color: darkgreen !important;
+}
+
+@media (max-width: 1025px) {
+    .notif-container {
+        padding: 8px;
+    }
+
+    .notif {
+        margin-bottom: 8px;
+        padding: 8px;
+        line-height: 16px;
+    }
+
+    .notif label {
+        font-size: 14px;
+    }
+
+    .notif label.title {
+        font-size: 18px;
+    }
+
+    .notif label.time-stamp {
+        font-size: 9px;
+    }
+}
+
+@media (max-width: 769px) {
+    .notif-container {
+        padding: 6px;
+    }
+
+    .notif {
+        margin-bottom: 6px;
+        padding: 6px;
+        border-radius: 8px;
+        line-height: 14px;
+    }
+
+    .notif label {
+        font-size: 12px;
+    }
+
+    .notif label.title {
+        font-size: 16px;
+    }
+
+    .notif label.time-stamp {
+        font-size: 8px;
+    }
+}
+
+@media (max-width: 426px) {
+    .notif-container {
+        padding: 4px;
+    }
+
+    .notif {
+        margin-bottom: 4px;
+        padding: 4px;
+        border-radius: 6px;
+        line-height: 12px;
+    }
+
+    .notif label {
+        font-size: 10px;
+    }
+
+    .notif label.title {
+        font-size: 14px;
+    }
+
+    .notif label.time-stamp {
+        font-size: 7px;
+    }
+}

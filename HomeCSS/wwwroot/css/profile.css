@@ -1,0 +1,619 @@
+﻿.profile {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+}
+
+.profile-photo {
+    width: 250px !important;
+    border-radius: 1000px;
+    border: 5px solid #000;
+}
+
+.manage-box-opener {
+    padding: 10px;
+    margin: 10px 2px 0;
+    border-radius: 5px;
+}
+
+.light .manage-box-opener {
+    background: linear-gradient(145deg, #287c77, #216864);
+    box-shadow: 6px 6px 26px #164441, -6px -6px 26px #34a49d;
+    color: #000;
+}
+
+.dark .manage-box-opener {
+    background: linear-gradient(145deg, #44296c, #19003f);
+    box-shadow: 6px 6px 26px #130b1f, -6px -6px 26px #553293;
+    color: #fff;
+}
+
+.manage-box-label {
+    display: inline-block;
+    width: 96.5%;
+    font-size: inherit;
+    color: inherit;
+}
+
+.opener {
+    display: inline-block;
+    float: right;
+    font-weight: bolder;
+    width: 3.5%;
+    font-size: inherit;
+}
+
+.light .opener {
+    color: darkblue;
+}
+
+.dark .opener {
+    color: lightblue;
+}
+
+.opener label {
+    cursor: pointer;
+    font-size: inherit;
+}
+
+.opener label.add {
+    color: inherit;
+}
+
+.opener label.minus {
+    color: yellow !important;
+}
+
+.manage-contact-number-box {
+    display: block;
+    width: 98%;
+    margin: 0 1%;
+    padding: 10px;
+    border-end-start-radius: 5px;
+    border-end-end-radius: 5px;
+}
+
+.light .manage-contact-number-box {
+    background: #fff;
+    color: black;
+    box-shadow: 6px 6px 26px #164441, -6px -6px 26px #34a49d;
+}
+
+.dark .manage-contact-number-box {
+    background: #000;
+    color: white;
+    box-shadow: 6px 6px 26px #130b1f, -6px -6px 26px #553293;
+}
+
+.manage-dob-box {
+    display: block;
+    width: 98%;
+    margin: 0 1%;
+    padding: 10px;
+    border-end-start-radius: 5px;
+    border-end-end-radius: 5px;
+}
+
+.light .manage-dob-box {
+    background: #fff;
+    color: black;
+    box-shadow: 6px 6px 26px #164441, -6px -6px 26px #34a49d;
+}
+
+.dark .manage-dob-box {
+    background: #000;
+    color: white;
+    box-shadow: 6px 6px 26px #130b1f, -6px -6px 26px #553293;
+}
+
+.manage-email-address-box {
+    display: block;
+    width: 98%;
+    margin: 0 1%;
+    padding: 10px;
+    border-end-start-radius: 5px;
+    border-end-end-radius: 5px;
+}
+
+.light .manage-email-address-box {
+    background: #fff;
+    color: black;
+    box-shadow: 6px 6px 26px #164441, -6px -6px 26px #34a49d;
+}
+
+.dark .manage-email-address-box {
+    background: #000;
+    color: white;
+    box-shadow: 6px 6px 26px #130b1f, -6px -6px 26px #553293;
+}
+
+.manage-address-box {
+    display: block;
+    width: 98%;
+    margin: 0 1%;
+    padding: 10px;
+    border-end-start-radius: 5px;
+    border-end-end-radius: 5px;
+}
+
+.light .manage-address-box {
+    background: #fff;
+    color: black;
+    box-shadow: 6px 6px 26px #164441, -6px -6px 26px #34a49d;
+}
+
+.dark .manage-address-box {
+    background: #000;
+    color: white;
+    box-shadow: 6px 6px 26px #130b1f, -6px -6px 26px #553293;
+}
+
+.manage-profile-box {
+    display: block;
+    width: 98%;
+    margin: 0 1%;
+    padding: 10px;
+    border-end-start-radius: 5px;
+    border-end-end-radius: 5px;
+}
+
+.light .manage-profile-box {
+    background: #fff;
+    color: black;
+    box-shadow: 6px 6px 26px #164441, -6px -6px 26px #34a49d;
+}
+
+.dark .manage-profile-box {
+    background: #000;
+    color: white;
+    box-shadow: 6px 6px 26px #130b1f, -6px -6px 26px #553293;
+}
+
+.close {
+    display: none;
+}
+
+.profile-btn {
+    width: 99.6%;
+    margin: 2% 0.2% 0;
+    padding: 10px;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+.light .profile-btn {
+    background: linear-gradient(145deg, #287c77, #216864);
+    box-shadow: 6px 6px 26px #164441, -6px -6px 26px #34a49d;
+    color: #000;
+}
+
+.dark .profile-btn {
+    background: linear-gradient(145deg, #44296c, #19003f);
+    box-shadow: 6px 6px 26px #130b1f, -6px -6px 26px #553293;
+    color: #fff;
+}
+
+.light .admin {
+    background: linear-gradient(145deg, #67a6d8, #cc80d8) !important;
+    box-shadow: 6px 6px 26px #164441, -6px -6px 26px #34a49d !important;
+}
+
+.dark .admin {
+    background: linear-gradient(145deg, #2196F3, #9C27B0) !important;
+    box-shadow: 6px 6px 26px #0b4674, -6px -6px 26px #290864 !important;
+}
+
+.manage-table {
+    width: 100%;
+}
+
+.manage-table button {
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+}
+
+.manage-table img {
+    width: 16px;
+    height: 16px;
+}
+
+.manage-table tr td:first-child {
+    width: 90%;
+}
+
+.manage-table tr td:nth-child(2) {
+    width: 5%;
+}
+
+.manage-table tr td:last-child {
+    width: 5%;
+}
+
+.upload-profile {
+    position: relative;
+    width: 100%;
+    height: min-content;
+}
+
+.upload-profile label {
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    position: absolute;
+    top: -30px;
+    right: 40px;
+}
+
+.upload-profile label img {
+    width: 16px;
+    height: 16px;
+}
+
+.red-txt {
+    color: #f00;
+}
+
+.curpoint {
+    cursor: pointer;
+}
+
+@media (max-width: 1025px) {
+    .profile-photo {
+        width: 200px !important;
+    }
+
+    .manage-box-opener {
+        padding: 9px;
+        margin: 9px 2px 0;
+        border-radius: 4.5px;
+        font-size: 14px;
+    }
+
+    .light .manage-box-opener {
+        box-shadow: 5px 5px 25px #164441, -5px -5px 25px #34a49d;
+    }
+
+    .dark .manage-box-opener {
+        box-shadow: 5px 5px 25px #130b1f, -5px -5px 25px #553293;
+    }
+
+    .manage-box-label {
+        width: 95.5%;
+    }
+
+    .opener {
+        width: 4.5%;
+    }
+
+    .manage-contact-number-box {
+        padding: 9px;
+        border-end-start-radius: 4.5px;
+        border-end-end-radius: 4.5px;
+        font-size: 14px;
+    }
+
+    .light .manage-contact-number-box {
+        box-shadow: 5px 5px 25px #164441, -5px -5px 25px #34a49d;
+    }
+
+    .dark .manage-contact-number-box {
+        box-shadow: 5px 5px 25px #130b1f, -5px -5px 25px #553293;
+    }
+
+    .manage-dob-box {
+        padding: 9px;
+        border-end-start-radius: 4.5px;
+        border-end-end-radius: 4.5px;
+        font-size: 14px;
+    }
+
+    .light .manage-dob-box {
+        box-shadow: 5px 5px 25px #164441, -5px -5px 25px #34a49d;
+    }
+
+    .dark .manage-dob-box {
+        box-shadow: 5px 5px 25px #130b1f, -5px -5px 25px #553293;
+    }
+
+    .manage-email-address-box {
+        padding: 9px;
+        border-end-start-radius: 4.5px;
+        border-end-end-radius: 4.5px;
+        font-size: 14px;
+    }
+
+    .light .manage-email-address-box {
+        box-shadow: 5px 5px 25px #164441, -5px -5px 25px #34a49d;
+    }
+
+    .dark .manage-email-address-box {
+        box-shadow: 5px 5px 25px #130b1f, -5px -5px 25px #553293;
+    }
+
+    .manage-address-box {
+        padding: 9px;
+        border-end-start-radius: 4.5px;
+        border-end-end-radius: 4.5px;
+        font-size: 14px;
+    }
+
+    .light .manage-address-box {
+        box-shadow: 5px 5px 25px #164441, -5px -5px 25px #34a49d;
+    }
+
+    .dark .manage-address-box {
+        box-shadow: 5px 5px 25px #130b1f, -5px -5px 25px #553293;
+    }
+
+    .manage-profile-box {
+        padding: 9px;
+        border-end-start-radius: 4.5px;
+        border-end-end-radius: 4.5px;
+        font-size: 14px;
+    }
+
+    .light .manage-profile-box {
+        box-shadow: 5px 5px 25px #164441, -5px -5px 25px #34a49d;
+    }
+
+    .dark .manage-profile-box {
+        box-shadow: 5px 5px 25px #130b1f, -5px -5px 25px #553293;
+    }
+
+    .profile-btn {
+        padding: 9px;
+        border-radius: 4.5px;
+        font-size: 14px;
+    }
+
+    .manage-table img {
+        width: 14px;
+        height: 14px;
+    }
+
+    .upload-profile label img {
+        width: 14px;
+        height: 14px;
+    }
+}
+
+@media (max-width: 769px) {
+    .profile-photo {
+        width: 150px !important;
+    }
+
+    .manage-box-opener {
+        padding: 8px;
+        margin: 8px 2px 0;
+        border-radius: 4px;
+        font-size: 12px;
+    }
+
+    .light .manage-box-opener {
+        box-shadow: 4px 4px 24px #164441, -4px -4px 24px #34a49d;
+    }
+
+    .dark .manage-box-opener {
+        box-shadow: 4px 4px 24px #130b1f, -4px -4px 24px #553293;
+    }
+
+    .manage-box-label {
+        width: 94.5%;
+    }
+
+    .opener {
+        width: 5.5%;
+    }
+
+    .manage-contact-number-box {
+        padding: 8px;
+        border-end-start-radius: 4px;
+        border-end-end-radius: 4px;
+        font-size: 12px;
+    }
+
+    .light .manage-contact-number-box {
+        box-shadow: 4px 4px 24px #164441, -4px -4px 24px #34a49d;
+    }
+
+    .dark .manage-contact-number-box {
+        box-shadow: 4px 4px 24px #130b1f, -4px -4px 24px #553293;
+    }
+
+    .manage-dob-box {
+        padding: 8px;
+        border-end-start-radius: 4px;
+        border-end-end-radius: 4px;
+        font-size: 12px;
+    }
+
+    .light .manage-dob-box {
+        box-shadow: 4px 4px 24px #164441, -4px -4px 24px #34a49d;
+    }
+
+    .dark .manage-dob-box {
+        box-shadow: 4px 4px 24px #130b1f, -4px -4px 24px #553293;
+    }
+
+    .manage-email-address-box {
+        padding: 8px;
+        border-end-start-radius: 4px;
+        border-end-end-radius: 4px;
+        font-size: 12px;
+    }
+
+    .light .manage-email-address-box {
+        box-shadow: 4px 4px 24px #164441, -4px -4px 24px #34a49d;
+    }
+
+    .dark .manage-email-address-box {
+        box-shadow: 4px 4px 24px #130b1f, -4px -4px 24px #553293;
+    }
+
+    .manage-address-box {
+        padding: 8px;
+        border-end-start-radius: 4px;
+        border-end-end-radius: 4px;
+        font-size: 12px;
+    }
+
+    .light .manage-address-box {
+        box-shadow: 4px 4px 24px #164441, -4px -4px 24px #34a49d;
+    }
+
+    .dark .manage-address-box {
+        box-shadow: 4px 4px 24px #130b1f, -4px -4px 24px #553293;
+    }
+
+    .manage-profile-box {
+        padding: 8px;
+        border-end-start-radius: 4px;
+        border-end-end-radius: 4px;
+        font-size: 12px;
+    }
+
+    .light .manage-profile-box {
+        box-shadow: 4px 4px 24px #164441, -4px -4px 24px #34a49d;
+    }
+
+    .dark .manage-profile-box {
+        box-shadow: 4px 4px 24px #130b1f, -4px -4px 24px #553293;
+    }
+
+    .profile-btn {
+        padding: 8px;
+        border-radius: 4px;
+        font-size: 12px;
+    }
+
+    .manage-table img {
+        width: 12px;
+        height: 12px;
+    }
+
+    .upload-profile label img {
+        width: 12px;
+        height: 12px;
+    }
+}
+
+@media (max-width: 426px) {
+    .profile-photo {
+        width: 100px !important;
+    }
+
+    .manage-box-opener {
+        padding: 7px;
+        margin: 7px 2px 0;
+        border-radius: 3px;
+        font-size: 10px;
+    }
+
+    .light .manage-box-opener {
+        box-shadow: 3px 3px 23px #164441, -3px -3px 23px #34a49d;
+    }
+
+    .dark .manage-box-opener {
+        box-shadow: 3px 3px 23px #130b1f, -3px -3px 23px #553293;
+    }
+
+    .manage-box-label {
+        width: 93.5%;
+    }
+
+    .opener {
+        width: 6.5%;
+    }
+
+    .manage-contact-number-box {
+        padding: 7px;
+        border-end-start-radius: 3px;
+        border-end-end-radius: 3px;
+        font-size: 10px;
+    }
+
+    .light .manage-contact-number-box {
+        box-shadow: 3px 3px 23px #164441, -3px -3px 23px #34a49d;
+    }
+
+    .dark .manage-contact-number-box {
+        box-shadow: 3px 3px 23px #130b1f, -3px -3px 23px #553293;
+    }
+
+    .manage-dob-box {
+        padding: 7px;
+        border-end-start-radius: 3px;
+        border-end-end-radius: 3px;
+        font-size: 10px;
+    }
+
+    .light .manage-dob-box {
+        box-shadow: 3px 3px 23px #164441, -3px -3px 23px #34a49d;
+    }
+
+    .dark .manage-dob-box {
+        box-shadow: 3px 3px 23px #130b1f, -3px -3px 23px #553293;
+    }
+
+    .manage-email-address-box {
+        padding: 7px;
+        border-end-start-radius: 3px;
+        border-end-end-radius: 3px;
+        font-size: 10px;
+    }
+
+    .light .manage-email-address-box {
+        box-shadow: 3px 3px 23px #164441, -3px -3px 23px #34a49d;
+    }
+
+    .dark .manage-email-address-box {
+        box-shadow: 3px 3px 23px #130b1f, -3px -3px 23px #553293;
+    }
+
+    .manage-address-box {
+        padding: 7px;
+        border-end-start-radius: 3px;
+        border-end-end-radius: 3px;
+        font-size: 10px;
+    }
+
+    .light .manage-address-box {
+        box-shadow: 3px 3px 23px #164441, -3px -3px 23px #34a49d;
+    }
+
+    .dark .manage-address-box {
+        box-shadow: 3px 3px 23px #130b1f, -3px -3px 23px #553293;
+    }
+
+    .manage-profile-box {
+        padding: 7px;
+        border-end-start-radius: 3px;
+        border-end-end-radius: 3px;
+        font-size: 10px;
+    }
+
+    .light .manage-profile-box {
+        box-shadow: 3px 3px 23px #164441, -3px -3px 23px #34a49d;
+    }
+
+    .dark .manage-profile-box {
+        box-shadow: 3px 3px 23px #130b1f, -3px -3px 23px #553293;
+    }
+
+    .profile-btn {
+        padding: 7px;
+        border-radius: 3px;
+        font-size: 10px;
+    }
+
+    .manage-table img {
+        width: 10px;
+        height: 10px;
+    }
+
+    .upload-profile label img {
+        width: 10px;
+        height: 10px;
+    }
+}

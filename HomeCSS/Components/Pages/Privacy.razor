@@ -1,0 +1,224 @@
+﻿@page "/privacy"
+@implements IAsyncDisposable
+@attribute [Authorize]
+
+<PageTitle>@PageTitles.Privacy</PageTitle>
+
+<SectionContent SectionName="top">
+    <div id="top"></div>
+</SectionContent>
+
+@if (ErrorMessage != null)
+{
+    <div class="error-msg">
+        @ErrorMessage
+    </div>
+}
+
+<div id="short-width-container" class="@ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)">
+    <h2>Privacy</h2>
+
+    <p>-> @MarkupC.ConvertToMarkup(_privacyText)</p>
+
+    <h2>About</h2>
+
+    <h3>Our Mission</h3>
+
+    <p>-> @MarkupC.ConvertToMarkup(_mission)</p>
+
+    <h3>What We Do</h3>
+
+    <p>-> @MarkupC.ConvertToMarkup(_whatWeDo)</p>
+
+    <ol>
+        @foreach (var text in _keyFeatures ?? [])
+        {
+            <li>@MarkupC.ConvertToMarkup(text)</li>
+        }
+    </ol>
+
+    <p>-> @MarkupC.ConvertToMarkup(_commitment)</p>
+
+    <h3>Our Story</h3>
+
+    <p>-> @MarkupC.ConvertToMarkup(_ourStory)</p>
+
+    <h3>Our Values</h3>
+
+    <ol>
+        @foreach (var text in _ourValues ?? [])
+        {
+            <li>@MarkupC.ConvertToMarkup(text)</li>
+        }
+    </ol>
+
+    <h3>What Makes Us Different</h3>
+
+    <ol>
+        @foreach (var text in _whatMakesUsDifferent ?? [])
+        {
+            <li>@MarkupC.ConvertToMarkup(text)</li>
+        }
+    </ol>
+
+    <h3>Looking Ahead</h3>
+
+    <p>-> @MarkupC.ConvertToMarkup(_lookingAhead)</p>
+
+    <h3>Contact Us</h3>
+
+    <ol>
+        @foreach (var text in _contactUs ?? [])
+        {
+            <li>@MarkupC.ConvertToMarkup(text)</li>
+        }
+    </ol>
+</div>
+
+<SectionContent SectionName="bottom">
+    <a class="in-footer
+        @ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)"
+    href="@(NavMngr.Uri.Contains("#top") ? NavMngr.Uri : $"{NavMngr.Uri}#top")"
+    title="Go to top">
+        ⇑
+    </a>
+</SectionContent>
+
+@code {
+    [CascadingParameter]
+    private CascadingAppState? AppState { get; set; }
+
+    [Inject]
+    private NavigationManager NavMngr { get; set; } = default!;
+
+    [Inject]
+    private IMarkupConverter MarkupC { get; set; } = default!;
+
+    [Inject]
+    private IThemeProvider ThemeProv { get; set; } = default!;
+
+    private string? ErrorMessage { get; set; }
+
+    string? _privacyText = @"Lorem ipsum dolor sit amet, consectetur adipisicing elit. Optio, dignissimos. Molestias distinctio debitis dolore
+voluptate quis necessitatibus perspiciatis consectetur exercitationem iure earum inventore laborum velit maiores,
+fuga error autem sapiente fugit, sunt a. Eveniet accusantium ipsam nam assumenda facilis doloremque quod obcaecati
+voluptates! Voluptatibus natus consequuntur similique ut aut illum blanditiis aliquam accusamus deleniti laborum
+unde nulla ratione nostrum optio sequi enim dolor in nobis maiores, vel ducimus doloribus. Eaque eum expedita itaque
+nemo architecto aliquid adipisci accusantium culpa numquam provident fugit a nesciunt, libero rem repellendus
+molestias neque voluptatum sunt hic voluptatibus ex perspiciatis? Accusamus nisi neque fugit animi quos dolores sint
+nemo beatae tempora, dolorum facilis explicabo debitis quod asperiores, provident, at sed quas natus hic delectus
+reiciendis repellendus porro sequi cum. Optio in natus adipisci est delectus eligendi cum fuga nostrum sunt, iusto
+consequatur nihil, mollitia cumque hic non repellendus doloremque ab eveniet. Quas delectus inventore expedita!
+Deserunt sequi porro quod in nihil eum facere quia necessitatibus dolore, molestiae fugiat illo delectus minus ex
+impedit qui excepturi tempora veniam sapiente? Aspernatur neque maxime modi magnam repudiandae harum error fugiat
+mollitia? Rem incidunt consequatur esse at alias, distinctio sunt reiciendis nam culpa itaque assumenda accusantium
+perspiciatis eos, eligendi deserunt mollitia laboriosam sed? Et porro alias, consequuntur ratione itaque hic nobis
+nihil, ipsum, doloremque odit sit magni laboriosam assumenda. Tenetur libero ratione dolorem eligendi molestias
+distinctio iure soluta cum aliquam quaerat officia beatae odio vel ipsa porro officiis doloribus qui vero harum,
+suscipit nobis. Odio animi nesciunt assumenda et.";
+
+    private string? _mission = @"Lorem ipsum dolor sit amet, consectetur adipisicing elit. Optio, dignissimos. Molestias distinctio debitis dolore
+voluptate quis necessitatibus perspiciatis consectetur exercitationem iure earum inventore laborum velit maiores,
+fuga error autem sapiente fugit, sunt a. Eveniet accusantium ipsam nam assumenda facilis doloremque quod obcaecati
+voluptates! Voluptatibus natus consequuntur similique ut aut illum blanditiis aliquam accusamus deleniti laborum
+unde nulla ratione nostrum optio sequi enim dolor in nobis maiores, vel ducimus doloribus. Eaque eum expedita itaque
+nemo architecto aliquid adipisci accusantium culpa numquam provident fugit a nesciunt, libero rem repellendus
+molestias neque voluptatum sunt hic voluptatibus ex perspiciatis? Accusamus nisi neque fugit animi quos dolores sint
+nemo beatae tempora, dolorum facilis explicabo debitis quod asperiores, provident, at sed quas natus hic delectus
+reiciendis repellendus porro sequi cum.";
+
+    private string? _whatWeDo = @"Lorem ipsum dolor sit amet, consectetur adipisicing elit. Optio, dignissimos. Molestias distinctio debitis dolore
+voluptate quis necessitatibus perspiciatis consectetur exercitationem iure earum inventore laborum velit maiores,
+fuga error autem sapiente fugit, sunt a. Eveniet accusantium ipsam nam assumenda facilis doloremque quod obcaecati
+voluptates! Voluptatibus natus consequuntur similique ut aut illum blanditiis aliquam accusamus deleniti laborum
+unde nulla ratione nostrum optio sequi enim dolor in nobis maiores, vel ducimus doloribus. Eaque eum expedita itaque
+nemo architecto aliquid adipisci accusantium culpa numquam provident fugit a nesciunt, libero rem repellendus
+molestias neque voluptatum sunt hic voluptatibus ex perspiciatis? Accusamus nisi neque fugit animi quos dolores sint
+nemo beatae tempora, dolorum facilis explicabo debitis quod asperiores, provident, at sed quas natus hic delectus
+reiciendis repellendus porro sequi cum. Our key features/services include:";
+
+    private string[]? _keyFeatures = [@"<b>Booking Applicant:</b> Lorem ipsum dolor sit amet, consectetur adipisicing elit. Optio, dignissimos. Molestias distinctio debitis dolore
+voluptate quis necessitatibus perspiciatis consectetur exercitationem iure earum inventore laborum velit maiores,
+fuga error autem sapiente fugit, sunt a."];
+
+    private string? _commitment = @"We are committed to user-centric design.";
+
+    private string? _ourStory = @"Lorem ipsum dolor sit amet consectetur adipisicing elit. Possimus ullam qui vitae cum et facere quos dolorem sint,
+quasi tempore, suscipit consequatur, non dicta nisi aspernatur corporis voluptatem voluptates. Numquam debitis,
+minus est quibusdam unde perferendis, voluptates sed fuga veritatis laboriosam exercitationem quam in possimus
+doloremque cupiditate quis quia similique aperiam rerum error distinctio saepe tempora magni! Molestias non ducimus
+ipsam tempore aliquam velit temporibus maiores sequi, eligendi ex neque tenetur inventore culpa? Labore minus
+voluptatibus corrupti obcaecati nostrum enim, doloremque repellat et magnam vel incidunt ullam eaque, suscipit
+numquam placeat modi rem, cum qui excepturi! Nesciunt esse provident aliquam?
+
+Lorem ipsum dolor sit amet consectetur adipisicing elit. Velit nostrum ad nesciunt amet consectetur molestiae cum.
+Doloremque minima temporibus officiis.";
+
+    private string[]? _ourValues = [@"These principles guide everything we do at Home Care Service Application:", "<br />",
+        "<b>Innovation:</b> We continuously explore new technologies and ideas to deliver the best possible solutions.",
+        "<b>Reliability:</b> We are dedicated to building robust and dependable systems you can trust.",
+        @"<b>Our focus:</b> We put our users at the heart of our design and development process, striving to create intuitive 
+and valuable experiences."];
+
+    private string[]? _whatMakesUsDifferent = [@"Lorem ipsum dolor sit amet consectetur adipisicing elit. Possimus ullam qui vitae cum et facere quos dolorem sint,
+quasi tempore, suscipit consequatur, non dicta nisi aspernatur corporis voluptatem voluptates. Numquam debitis,
+minus est quibusdam unde perferendis, voluptates sed fuga veritatis laboriosam exercitationem quam in possimus
+doloremque cupiditate quis quia similique aperiam rerum error distinctio saepe tempora magni! Molestias non ducimus
+ipsam tempore aliquam velit temporibus maiores sequi, eligendi ex neque tenetur inventore culpa? Labore minus
+voluptatibus corrupti obcaecati nostrum enim, doloremque repellat et magnam vel incidunt ullam eaque, suscipit
+numquam placeat modi rem, cum qui excepturi! Nesciunt esse provident aliquam?",
+        "<br />", "We stand out because of our:", "<br />",
+        @"<b>[Differentiator 1]:</b> Lorem ipsum dolor sit amet consectetur adipisicing elit. Velit nostrum ad nesciunt amet consectetur molestiae cum.
+Doloremque minima temporibus officiis."];
+
+    private string? _lookingAhead = @"Lorem ipsum dolor sit amet, consectetur adipisicing elit. Optio, dignissimos. Molestias distinctio debitis dolore
+voluptate quis necessitatibus perspiciatis consectetur exercitationem iure earum inventore laborum velit maiores,
+fuga error autem sapiente fugit, sunt a. Eveniet accusantium ipsam nam assumenda facilis doloremque quod obcaecati
+voluptates! Voluptatibus natus consequuntur similique ut aut illum blanditiis aliquam accusamus deleniti laborum
+unde nulla ratione nostrum optio sequi enim dolor in nobis maiores, vel ducimus doloribus. Eaque eum expedita itaque
+nemo architecto aliquid adipisci accusantium culpa numquam provident fugit a nesciunt, libero rem repellendus
+molestias neque voluptatum sunt hic voluptatibus ex perspiciatis? Accusamus nisi neque fugit animi quos dolores sint
+nemo beatae tempora, dolorum facilis explicabo debitis quod asperiores, provident, at sed quas natus hic delectus
+reiciendis repellendus porro sequi cum. Optio in natus adipisci est delectus eligendi cum fuga nostrum sunt, iusto
+consequatur nihil, mollitia cumque hic non repellendus doloremque ab eveniet. Quas delectus inventore expedita!
+Deserunt sequi porro quod in nihil eum facere quia necessitatibus dolore, molestiae fugiat illo delectus minus ex
+impedit qui excepturi tempora veniam sapiente? Aspernatur neque maxime modi magnam repudiandae harum error fugiat
+mollitia? Rem incidunt consequatur esse at alias, distinctio sunt reiciendis nam culpa itaque assumenda accusantium
+perspiciatis eos, eligendi deserunt mollitia laboriosam sed? Et porro alias, consequuntur ratione itaque hic nobis
+nihil, ipsum, doloremque odit sit magni laboriosam assumenda. Tenetur libero ratione dolorem eligendi molestias
+distinctio iure soluta cum aliquam quaerat officia beatae odio vel ipsa porro officiis doloribus qui vero harum,
+suscipit nobis. Odio animi nesciunt assumenda et.";
+
+    private string[]? _contactUs = ["Have questions or want to learn more? We'd love to hear from you!",
+        "<br />", "<b>Email:</b> hcsa@gmail.com", "<b>Support Portal/Help Center:</b> hcsahelp.com",
+        "<b>Social Media:</b> facebook.com/hcsa"];
+
+    public ValueTask DisposeAsync()
+    {
+        _privacyText = null;
+        _mission = null;
+        _whatWeDo = null;
+
+        if (_keyFeatures != null || _keyFeatures?.Any() == true)
+            _keyFeatures = null;
+
+        _commitment = null;
+        _ourStory = null;
+
+        if (_ourValues != null || _ourValues?.Any() == true)
+            _ourValues = null;
+
+        if (_whatMakesUsDifferent != null || _whatMakesUsDifferent?.Any() == true)
+            _whatMakesUsDifferent = null;
+
+        _lookingAhead = null;
+
+        if (_contactUs != null || _contactUs?.Any() == true)
+            _contactUs = null;
+
+        AppState = null;
+        ErrorMessage = null;
+
+        return ValueTask.CompletedTask;
+    }
+}

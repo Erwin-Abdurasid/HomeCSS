@@ -1,0 +1,314 @@
+﻿@page "/transactions"
+@implements IAsyncDisposable
+@attribute [Authorize]
+
+<PageTitle>@PageTitles.Transactions</PageTitle>
+
+<SectionContent SectionName="top">
+    <div id="top"></div>
+</SectionContent>
+
+@if (ErrorMessage != null)
+{
+    <div class="error-msg">
+        @ErrorMessage
+    </div>
+}
+
+@if (_isDataLoading)
+{
+    <div class="just-text
+        @ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)">
+        Loading...
+    </div>
+}
+else
+{
+    <div id="short-width-container" class="@ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)">
+        <h2>Transactions</h2>
+
+        <div class="notif-container @ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)">
+            @if (Notifs == null || Notifs?.Any() == false)
+            {
+                <div class="just-text
+                @ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)">
+                    No Notification
+                </div>
+            }
+            else
+            {
+                @foreach (var notif in Notifs?.OrderByDescending(x => x.TimeStamp)!)
+                {
+                    <a @onclick="@(() => IndicateReadAsync(@ReleaseTargetUrl(notif), notif.Id).CustomAwait())">
+                        <div class="notif @(HasRead(notif) ? (notif.IsRead ? "read" : "to-read")
+                                                          : "read")">
+                            <label class="title">@notif.MessageTitle</label><br />
+                            <label class="content">@ReleaseContentMsg(notif)</label><br />
+                            <label class="time-stamp">
+                                @notif.TimeStamp.ToLongDateString()
+                                (@notif.TimeStamp.ToLongTimeString())
+                            </label>
+                        </div>
+                    </a>
+                }
+            }
+        </div>
+    </div>
+}
+
+<SectionContent SectionName="bottom">
+    <a class="in-footer
+        @ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)"
+    href="@(NavMngr.Uri.Contains("#top") ? NavMngr.Uri : $"{NavMngr.Uri}#top")"
+    title="Go to top">
+        ⇑
+    </a>
+</SectionContent>
+
+<Loader Cancel="CancelLoadingAsync" />
+
+@code {
+    [CascadingParameter]
+    private CascadingAppState? AppState { get; set; }
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthState { get; set; }
+
+    [Inject]
+    private IThemeProvider ThemeProv { get; set; } = default!;
+
+    [Inject]
+    private NavigationManager NavMngr { get; set; } = default!;
+
+    [Inject]
+    private ITransactionService TransSrvc { get; set; } = default!;
+
+    [Inject]
+    private ILoaderService LoadSrvc { get; set; } = default!;
+
+    [Inject]
+    private UserManager<AppUser> UserMngr { get; set; } = default!;
+
+    private List<NotificationListDto>? Notifs { get; set; }
+
+    private string? UserId { get; set; }
+
+    private string? ErrorMessage { get; set; }
+
+    private bool _isDataLoading;
+
+    private CancellationTokenSource? _cancelSrc;
+
+    protected override Task OnInitializedAsync()
+    {
+        _cancelSrc = new CancellationTokenSource();
+
+        return Task.CompletedTask;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await SetTransactionDataAsync();
+        }
+    }
+
+    private async Task SetTransactionDataAsync()
+    {
+        if (!_isDataLoading)
+        {
+            _isDataLoading = true;
+            ReusableCancelSrc();
+            LoadSrvc.OnLoadHandler();
+
+            try
+            {
+                UserId = (await AuthState!).User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+                Notifs = (await TransSrvc.GetListAsync(UserId, _cancelSrc!.Token))?.Take(100)?
+                    .ToList();
+
+                await AreThereAnyUnreadNotifs();
+            }
+            catch (OperationCanceledException) { }
+            catch (Exception)
+            {
+                ErrorMessage = SharedMessages.CommonError;
+            }
+            finally
+            {
+                _isDataLoading = false;
+                LoadSrvc.OnUnloadHandler();
+            }
+        }
+    }
+
+    private async Task AreThereAnyUnreadNotifs()
+    {
+        string userId = (await AuthState!).User?.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? string.Empty;
+
+        if (!string.IsNullOrEmpty(userId))
+            AppState!.AreThereAnyUnreadNotifsResult =
+                await TransSrvc.CountOfUnreadTransactions(userId, _cancelSrc!.Token) > 0;
+    }
+
+    private void ReleaseAppUser(string senderId, string receiverId, out AppUser? appUser, out bool isReceiver)
+    {
+        isReceiver = receiverId == UserId;
+
+        if (isReceiver)
+            appUser = UserMngr.FindByIdAsync(senderId).GetAwaiter().GetResult();
+        else
+            appUser = UserMngr.FindByIdAsync(receiverId).GetAwaiter().GetResult();
+    }
+
+    private async Task IndicateReadAsync(string url, int id)
+    {
+        await IndicateReadAsync(id);
+        NavMngr.NavigateTo(url, forceLoad: true);
+    }
+
+    private async Task IndicateReadAsync(int id)
+    {
+        ReusableCancelSrc();
+        LoadSrvc.OnLoadHandler();
+
+        try
+        {
+            var notif = Notifs!.First(x => x.Id == id);
+
+            if (notif.ReceiverId == UserId)
+            {
+                notif.IsRead = true;
+
+                Notifs![Notifs!.IndexOf(notif)].IsRead = true;
+
+                await TransSrvc.UpdateAsync(notif, _cancelSrc!.Token);
+            }
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception)
+        {
+            ErrorMessage = SharedMessages.CommonError;
+        }
+        finally
+        {
+            LoadSrvc.OnUnloadHandler();
+        }
+    }
+
+    private bool HasRead(NotificationListDto dto)
+    {
+        bool res = false;
+        ReusableCancelSrc();
+        LoadSrvc.OnLoadHandler();
+
+        try
+        {
+            _cancelSrc!.Token.ThrowIfCancellationRequested();
+
+            res = dto.ReceiverId! == UserId!;
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception)
+        {
+            ErrorMessage = SharedMessages.CommonError;
+        }
+        finally
+        {
+            LoadSrvc.OnUnloadHandler();
+        }
+
+        return res;
+    }
+
+    private string ReleaseContentMsg(NotificationListDto dto)
+    {
+        string res = string.Empty;
+        ReusableCancelSrc();
+        LoadSrvc.OnLoadHandler();
+
+        try
+        {
+            _cancelSrc!.Token.ThrowIfCancellationRequested();
+
+            ReleaseAppUser(dto.SenderId!, dto.ReceiverId!, out var appUser, out bool isReceiver);
+
+            res = SharedMessages.GetMessageContent(dto.MessageContent!, isReceiver, appUser!.Name!)!;
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception)
+        {
+            ErrorMessage = SharedMessages.CommonError;
+        }
+        finally
+        {
+            LoadSrvc.OnUnloadHandler();
+        }
+
+        return res;
+    }
+
+    private string ReleaseTargetUrl(NotificationListDto dto)
+    {
+        string res = string.Empty;
+        ReusableCancelSrc();
+        LoadSrvc.OnLoadHandler();
+
+        try
+        {
+            _cancelSrc!.Token.ThrowIfCancellationRequested();
+
+            ReleaseAppUser(dto.SenderId!, dto.ReceiverId!, out var appUser, out bool _);
+
+            res = string.Format(dto.TargetUrl!, appUser!.UserName, dto.Id);
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception)
+        {
+            ErrorMessage = SharedMessages.CommonError;
+        }
+        finally
+        {
+            LoadSrvc.OnUnloadHandler();
+        }
+
+        return res;
+    }
+
+    private void ReusableCancelSrc()
+    {
+        if (_cancelSrc!.IsCancellationRequested == true)
+        {
+            _cancelSrc = new();
+        }
+    }
+
+    private async Task CancelLoadingAsync()
+    {
+        await _cancelSrc!.CancelAsync();
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        if (_cancelSrc != null)
+        {
+            _cancelSrc.Cancel();
+            _cancelSrc.Dispose();
+        }
+
+        if (Notifs != null || Notifs?.Any() == true)
+        {
+            Notifs.Clear();
+            Notifs = null;
+        }
+
+        AppState = null;
+        AuthState = null;
+        ErrorMessage = null;
+
+        return ValueTask.CompletedTask;
+    }
+}

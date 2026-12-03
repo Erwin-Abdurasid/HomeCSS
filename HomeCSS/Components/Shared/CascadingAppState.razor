@@ -1,0 +1,134 @@
+﻿@implements IAsyncDisposable
+
+<CascadingValue Value="this">
+    @ChildContent
+</CascadingValue>
+
+@code {
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthState { get; set; }
+
+    [Inject]
+    private IJSRuntime JSRuntime { get; set; } = default!;
+
+    [Inject]
+    private NavigationManager NavMngr { get; set; } = default!;
+
+    [Inject]
+    private IToastService ToastSrvc { get; set; } = default!;
+
+    private string? _receiverId;
+    public string? ReceiverIdForNotification
+    {
+        get => _receiverId;
+        set
+        {
+            _receiverId = value;
+            SendNotifyToAll(_receiverId ?? string.Empty);
+        }
+    }
+
+    private ThemeColorMode _themeBg;
+    public ThemeColorMode ThemeBg
+    {
+        get => _themeBg;
+        set
+        {
+            _themeBg = value;
+            StateHasChanged();
+        }
+    }
+
+    private bool _areThereAnyUnreadNotifsResult;
+    public bool AreThereAnyUnreadNotifsResult
+    {
+        get => _areThereAnyUnreadNotifsResult;
+        set
+        {
+            _areThereAnyUnreadNotifsResult = value;
+            StateHasChanged();
+        }
+    }
+
+    private HubConnection? _hubConnection;
+
+    private CancellationTokenSource? _cancelSrc;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _cancelSrc = new CancellationTokenSource();
+
+        string userId = (await AuthState!).User?.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
+
+        await InitSignalR(userId);
+    }
+
+    protected async override Task OnAfterRenderAsync(bool firstRender)
+    {
+        await SetThemeColorModeAsync();
+    }
+
+    private async Task InitSignalR(string currentUserId)
+    {
+        _hubConnection = new HubConnectionBuilder()
+            .WithUrl(NavMngr.ToAbsoluteUri("/transactionhub"))
+            .Build();
+
+        _hubConnection.On<string, bool>("ReceiveNotify", async (receiverId, isNotification) =>
+        {
+            if (currentUserId != receiverId)
+                return;
+
+            if (isNotification)
+            {
+                await InvokeAsync(() =>
+                    ToastSrvc.OnNotifyHandler(CommandEnum.Any, ToastStateEnum.Notified));
+            }
+        });
+
+        await _hubConnection.StartAsync();
+    }
+
+    private async ValueTask SetThemeColorModeAsync()
+    {
+        string? isDarkMode = await JSRuntime.InvokeAsync<string>("localStorage.getItem", _cancelSrc!.Token, "IsDarkMode");
+
+        if (isDarkMode != null && isDarkMode == "True")
+        {
+            ThemeBg = ThemeColorMode.Dark;
+        }
+        else
+        {
+            ThemeBg = ThemeColorMode.Light;
+        }
+    }
+
+    private void SendNotifyToAll(string receiverId)
+    {
+        if (string.IsNullOrEmpty(receiverId))
+            return;
+
+        if (_hubConnection is not null)
+        {
+            _hubConnection.InvokeAsync("NotifyUsers", receiverId, true)
+                .GetAwaiter().GetResult();
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_cancelSrc != null)
+        {
+            _cancelSrc.Cancel();
+            _cancelSrc.Dispose();
+        }
+
+        if (_hubConnection is not null)
+        {
+            await _hubConnection.DisposeAsync();
+        }
+    }
+}

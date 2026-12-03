@@ -1,0 +1,152 @@
+﻿@page "/account/signup"
+@layout AuthLayout
+@implements IAsyncDisposable
+
+<PageTitle>@PageTitles.Signin</PageTitle>
+
+<div class="auth">
+    <div id="form-auth" class="@ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)">
+        <EditForm id="auth-form" FormName="signup-form" Model="SignInModel" OnValidSubmit="SigninAsync">
+            <div class="form-title">Sign Up Form</div>
+            @if (ErrorMessage != null)
+            {
+                <div class="error-msg txt-centerer">@ErrorMessage</div>
+            }
+            <DataAnnotationsValidator></DataAnnotationsValidator>
+            <div class="form-group">
+                <div>
+                    <label for="username">Username:</label>
+                </div>
+                <div>
+                    <InputText id="username" @bind-Value="SignInModel!.Username" />
+                    <ValidationMessage For="() => SignInModel!.Username" />
+                </div>
+            </div>
+            <div class="form-group">
+                <div>
+                    <label for="password">Password:</label>
+                </div>
+                <div>
+                    <InputText id="password" type="password" @bind-Value="SignInModel!.Password" />
+                    <ValidationMessage For="() => SignInModel!.Password" />
+                </div>
+            </div>
+            <div class="form-group">
+                <div>
+                    <label for="cpassword">Confirm Password:</label>
+                </div>
+                <div>
+                    <InputText id="cpassword" type="password" @bind-Value="SignInModel!.ConfirmPassword" />
+                    <ValidationMessage For="() => SignInModel!.ConfirmPassword" />
+                </div>
+            </div>
+            <div>
+                <button type="submit" disabled="@_isLoading">
+                    Register
+                </button>
+                <div id="auth-new-acc">
+                    <a href="/account/login">Login</a>
+                </div>
+            </div>
+        </EditForm>
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromForm(FormName = "signup-form")]
+    private SigninViewModel? SignInModel { get; set; }
+
+    [CascadingParameter]
+    public CascadingAppState? AppState { get; set; }
+
+    [Inject]
+    private IThemeProvider ThemeProv { get; set; } = default!;
+
+    [Inject]
+    private CustomNavigationManager CustomNavMngr { get; set; } = default!;
+
+    [Inject]
+    private IUserStore<AppUser> UserStore { get; set; } = default!;
+
+    [Inject]
+    private UserManager<AppUser> UserMngr { get; set; } = default!;
+
+    [Inject]
+    private SignInManager<AppUser> SignInMngr { get; set; } = default!;
+
+    private string? ErrorMessage { get; set; }
+
+    private CancellationTokenSource? _cancelSrc;
+
+    private bool _isLoading;
+
+    protected override async Task OnInitializedAsync()
+    {
+        SignInModel ??= new();
+
+        _cancelSrc = new CancellationTokenSource();
+
+        await SignInMngr.SignOutAsync();
+    }
+
+    private async Task SigninAsync()
+    {
+        if (!_isLoading)
+        {
+            ErrorMessage = null;
+            _isLoading = true;
+
+            try
+            {
+                if ((await UserStore.FindByNameAsync(SignInModel!.Username!.ToUpper(), _cancelSrc!.Token)) != null)
+                {
+                    ErrorMessage = "Username already exists.";
+                }
+                else
+                {
+                    var user = new AppUser
+                        {
+                            UserName = SignInModel!.Username
+                        };
+
+                    IdentityResult? result = default;
+
+                    await UserStore.SetUserNameAsync(user, SignInModel!.Username, _cancelSrc!.Token);
+
+                    result = await UserMngr.CreateAsync(user, SignInModel!.ConfirmPassword!);
+                    if (!result.Succeeded)
+                    {
+                        ErrorMessage = $"{SharedMessages.CommonError} Please register later.";
+                    }
+
+                    result = await UserMngr.AddToRoleAsync(user, "User");
+                    if (!result.Succeeded)
+                    {
+                        ErrorMessage = $"{SharedMessages.CommonError} Please register later.";
+                    }
+
+                    CustomNavMngr.RedirectTo("/account/login");
+                }
+            }
+            finally
+            {
+                _isLoading = false;
+            }
+        }
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        if (_cancelSrc != null)
+        {
+            _cancelSrc.Cancel();
+            _cancelSrc.Dispose();
+        }
+
+        AppState = null;
+        SignInModel = null;
+        ErrorMessage = null;
+
+        return ValueTask.CompletedTask;
+    }
+}

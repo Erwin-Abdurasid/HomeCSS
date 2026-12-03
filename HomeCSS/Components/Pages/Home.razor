@@ -1,0 +1,181 @@
+﻿@page "/"
+@implements IAsyncDisposable
+@attribute [Authorize]
+@attribute [StreamRendering]
+
+<PageTitle>@PageTitles.Dashboard</PageTitle>
+
+<SectionContent SectionName="top">
+    <div id="top"></div>
+</SectionContent>
+
+@if (ErrorMessage != null)
+{
+    <div class="error-msg">
+        @ErrorMessage
+    </div>
+}
+
+@if (_isDataLoading)
+{
+    <div class="just-text
+        @ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)">
+        Loading...
+    </div>
+}
+else if (HomeCareData == null || HomeCareData.Count == 0)
+{
+    <div class="just-text
+        @ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)">
+        Empty
+    </div>
+}
+else
+{
+    <div class="cards @ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)">
+        @foreach (HomeCareServiceListDto datum in HomeCareData)
+        {
+            <a class="card" href="/homecareservice/@datum.Id">
+                <div class="card-content"
+                style="background-image: url(@(datum.Image ?? "/img/default-img.png"));">
+                    <div class="card-title">@datum.Name</div>
+                    <div class="card-snippet">
+                        @if (!string.IsNullOrWhiteSpace(datum.Description))
+                        {
+                            <p><strong>Description:</strong> @datum.Description</p>
+                        }
+                    </div>
+                    <div class="card-readmore">Read&nbsp;More...</div>
+                </div>
+            </a>
+        }
+    </div>
+}
+
+<SectionContent SectionName="bottom">
+    <a class="in-footer
+        @ThemeProv.ThemeBgClassProvider(AppState.ThemeBg)"
+    href="@(NavMngr.Uri.Contains("#top") ? NavMngr.Uri : $"{NavMngr.Uri}#top")"
+    title="Go to top">
+        ⇑
+    </a>
+</SectionContent>
+
+<Loader Cancel="CancelLoadingAsync" />
+
+@code {
+    [CascadingParameter]
+    private CascadingAppState? AppState { get; set; }
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthState { get; set; }
+
+    [Inject]
+    private IHomeCareServiceService HomeCareSrvc { get; set; } = default!;
+
+    [Inject]
+    private NavigationManager NavMngr { get; set; } = default!;
+
+    [Inject]
+    private ILoaderService LoadSrvc { get; set; } = default!;
+
+    [Inject]
+    private ITransactionService TransSrvc { get; set; } = default!;
+
+    [Inject]
+    private IThemeProvider ThemeProv { get; set; } = default!;
+
+    private List<HomeCareServiceListDto>? HomeCareData { get; set; }
+
+    private string? ErrorMessage { get; set; }
+
+    private bool _isDataLoading;
+
+    private CancellationTokenSource? _cancelSrc;
+
+    protected override Task OnInitializedAsync()
+    {
+        _cancelSrc = new CancellationTokenSource();
+
+        return Task.CompletedTask;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await SetHomeCareDataAsync();
+            await AreThereAnyUnreadNotifs();
+        }
+    }
+
+    private async Task SetHomeCareDataAsync()
+    {
+        if (!_isDataLoading)
+        {
+            _isDataLoading = true;
+            ReusableCancelSrc();
+            LoadSrvc.OnLoadHandler();
+
+            try
+            {
+                HomeCareData = await HomeCareSrvc!.GetListAsync(_cancelSrc!.Token);
+
+                await AreThereAnyUnreadNotifs();
+            }
+            catch (OperationCanceledException) { }
+            catch (Exception)
+            {
+                ErrorMessage = SharedMessages.CommonError;
+            }
+            finally
+            {
+                _isDataLoading = false;
+                LoadSrvc.OnUnloadHandler();
+            }
+        }
+    }
+
+    private async Task AreThereAnyUnreadNotifs()
+    {
+        string userId = (await AuthState!).User?.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? string.Empty;
+
+        if (!string.IsNullOrEmpty(userId))
+            AppState!.AreThereAnyUnreadNotifsResult =
+                await TransSrvc.CountOfUnreadTransactions(userId, _cancelSrc!.Token) > 0;
+    }
+
+    private void ReusableCancelSrc()
+    {
+        if (_cancelSrc!.IsCancellationRequested == true)
+        {
+            _cancelSrc = new();
+        }
+    }
+
+    private async Task CancelLoadingAsync()
+    {
+        await _cancelSrc!.CancelAsync();
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        if (_cancelSrc != null)
+        {
+            _cancelSrc.Cancel();
+            _cancelSrc.Dispose();
+        }
+
+        if (HomeCareData != null || HomeCareData?.Any() == true)
+        {
+            HomeCareData.Clear();
+            HomeCareData = null;
+        }
+
+        AppState = null;
+        ErrorMessage = null;
+
+        return ValueTask.CompletedTask;
+    }
+}

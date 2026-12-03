@@ -1,0 +1,72 @@
+﻿@implements IAsyncDisposable
+
+<div id="cust-loader-container" class="@(IsActive ? "active" : "")">
+    <div id="cust-loader" class="@ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg)">
+        <label title="Cancel" @onclick="CancelLoadingAsync">✕</label>
+        @if (ThemeProv.ThemeBgClassProvider(AppState!.ThemeBg) == "light")
+        {
+            <img src="/svg/loading-svgrepo-com.svg" alt="Loading" />
+        }
+        else
+        {
+            <img src="/svg/loading-svgrepo-com_dark.svg" alt="Loading" />
+        }
+    </div>
+</div>
+
+@code {
+    [Inject]
+    private ILoaderService LoadSrvc { get; set; } = default!;
+
+    [Inject]
+    private IThemeProvider ThemeProv { get; set; } = default!;
+
+    [CascadingParameter]
+    private CascadingAppState? AppState { get; set; }
+
+    [Parameter]
+    public EventCallback Cancel { get; set; }
+
+    private bool IsActive { get; set; }
+
+    protected override Task OnInitializedAsync()
+    {
+        LoadSrvc.SetOnLoadHandler(ShowLoad);
+        LoadSrvc.SetOnUnloadHandler(DoneLoad);
+
+        return Task.CompletedTask;
+    }
+
+    private void ShowLoad(object? sender, EventArgs args)
+    {
+        IsActive = true;
+
+        StateHasChanged();
+    }
+
+    private void DoneLoad(object? sender, EventArgs args)
+    {
+        IsActive = false;
+
+        StateHasChanged();
+    }
+
+    private async Task CancelLoadingAsync()
+    {
+        await Cancel.InvokeAsync();
+
+        IsActive = false;
+
+        StateHasChanged();
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        LoadSrvc.UnsetOnLoadHandler(ShowLoad);
+        LoadSrvc.UnsetOnUnloadHandler(DoneLoad);
+
+        AppState = null;
+
+        return ValueTask.CompletedTask;
+    }
+}

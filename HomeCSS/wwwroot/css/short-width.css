@@ -1,0 +1,121 @@
+﻿#short-width-container {
+    padding: 10px;
+    margin: 0 20%;
+    text-align: justify;
+    border-radius: 6px;
+    font-size: 16px;
+}
+
+#short-width-container.light {
+    background-color: #fff;
+    color: #111;
+}
+
+#short-width-container.dark {
+    background-color: #000;
+    color: #eee;
+}
+
+#short-width-container h2,
+#short-width-container h3,
+#short-width-container p,
+#short-width-container ol,
+#short-width-container div {
+    margin-bottom: 30px;
+}
+
+#short-width-container h2 {
+    font-size: 24px;
+}
+
+#short-width-container h3 {
+    font-size: 18px;
+}
+
+#short-width-container p,
+#short-width-container ol,
+#short-width-container label,
+#short-width-container input {
+    font-size: inherit;
+}
+
+#short-width-container ol {
+    list-style: none;
+}
+
+#short-width-container ol li {
+    font-size: inherit;
+}
+
+@media (max-width: 1025px) {
+    #short-width-container {
+        padding: 9px;
+        margin: 0 15%;
+        font-size: 14px;
+    }
+
+    #short-width-container h2,
+    #short-width-container h3,
+    #short-width-container p,
+    #short-width-container ol,
+    #short-width-container div {
+        margin-bottom: 28px;
+    }
+
+    #short-width-container h2 {
+        font-size: 22px;
+    }
+
+    #short-width-container h3 {
+        font-size: 16px;
+    }
+}
+
+@media (max-width: 769px) {
+    #short-width-container {
+        padding: 8px;
+        margin: 0 10%;
+        border-radius: 5px;
+        font-size: 12px;
+    }
+
+    #short-width-container h2,
+    #short-width-container h3,
+    #short-width-container p,
+    #short-width-container ol,
+    #short-width-container div {
+        margin-bottom: 26px;
+    }
+
+    #short-width-container h2 {
+        font-size: 20px;
+    }
+
+    #short-width-container h3 {
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 426px) {
+    #short-width-container {
+        padding: 7px;
+        margin: 0 5%;
+        font-size: 10px;
+    }
+
+    #short-width-container h2,
+    #short-width-container h3,
+    #short-width-container p,
+    #short-width-container ol,
+    #short-width-container div {
+        margin-bottom: 24px;
+    }
+
+    #short-width-container h2 {
+        font-size: 18px;
+    }
+
+    #short-width-container h3 {
+        font-size: 12px;
+    }
+}

@@ -1,0 +1,347 @@
+﻿.admin-title {
+    text-align: center;
+}
+
+.light .admin-title {
+    color: #000;
+}
+
+.dark .admin-title {
+    color: #fff;
+}
+
+.dashboard-container {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.dashboard {
+    flex-basis: 33%;
+    padding: 10px;
+    margin: 10px 2px 0;
+    border-radius: 5px;
+    font-size: 16px;
+}
+
+.light .dashboard {
+    background: linear-gradient(145deg, #67a6d8, #cc80d8);
+    box-shadow: 2px 2px #164441;
+    color: #000;
+}
+
+.dark .dashboard {
+    background: linear-gradient(145deg, #2196F3, #9C27B0);
+    box-shadow: 2px 2px #0b4674;
+    color: #fff;
+}
+
+.dashboard-title {
+    font-size: inherit;
+    color: inherit;
+}
+
+.dashboard-center {
+    text-align: center;
+    font-size: 30px;
+    color: inherit;
+}
+
+.admin-box {
+    padding: 10px;
+    margin: 10px 2px 0;
+    border-radius: 5px;
+}
+
+.inner-admin-box {
+    padding: 10px;
+    margin: 1px 5px 0;
+    border-radius: 5px;
+}
+
+.light .admin-box {
+    background: linear-gradient(145deg, #67a6d8, #cc80d8);
+    box-shadow: 2px 2px #164441;
+    color: #000;
+}
+
+.dark .admin-box {
+    background: linear-gradient(145deg, #2196F3, #9C27B0);
+    box-shadow: 2px 2px #0b4674;
+    color: #fff;
+}
+
+.light .inner-admin-box {
+    background: linear-gradient(145deg, #67a6d8, #cc80d8);
+    box-shadow: 2px 2px #164441;
+    color: #000;
+}
+
+.dark .inner-admin-box {
+    background: linear-gradient(145deg, #2196F3, #9C27B0);
+    box-shadow: 2px 2px #0b4674;
+    color: #fff;
+}
+
+.admin-box-label {
+    display: inline-block;
+    width: 96.5%;
+    font-size: inherit;
+    color: inherit;
+}
+
+.opener {
+    display: inline-block;
+    float: right;
+    font-weight: bolder;
+    width: 3.5%;
+    font-size: inherit;
+}
+
+.opener label {
+    cursor: pointer;
+    font-size: inherit;
+}
+
+.opener label.add {
+    color: blue !important;
+}
+
+.opener label.minus {
+    color: red !important;
+}
+
+.manage-hcs-box,
+.manage-apl-box,
+.manage-books-box {
+    margin: 0 5px;
+}
+
+.manage-hcs-c-box,
+.manage-apl-c-box,
+.manage-books-c-box,
+.manage-hcs-r-box,
+.manage-apl-r-box,
+.manage-books-r-box,
+.manage-hcs-u-box,
+.manage-apl-u-box,
+.manage-books-u-box,
+.manage-hcs-d-box,
+.manage-apl-d-box,
+.manage-books-d-box {
+    margin: 0 10px;
+    border: 1px solid #000;
+    padding: 5px;
+    overflow: auto;
+    max-height: 50vh;
+}
+
+.close {
+    display: none;
+}
+
+.form-group input[type=submit] {
+    padding: 5px 0 0;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+    width: 100%;
+}
+
+.form-group input::placeholder,
+.form-group label,
+.form-group select::placeholder,
+.form-group select option,
+.form-group input[type=file]::placeholder {
+    font-size: 16px !important;
+}
+
+.light .form-group input[type=submit] {
+    background: linear-gradient(145deg, #67a6d8, #cc80d8);
+    color: #000;
+}
+
+.dark .form-group input[type=submit] {
+    background: linear-gradient(145deg, #2196F3, #9C27B0);
+    color: #fff;
+}
+
+.light .form-group label {
+    color: #000 !important;
+}
+
+.dark .form-group label {
+    color: #fff !important;
+}
+
+.light .form-group input::placeholder,
+.light .form-group select,
+.light .form-group input[type=file]::placeholder {
+    color: #000 !important;
+    background: #fff !important;
+}
+
+.dark .form-group input::placeholder,
+.dark .form-group select,
+.dark .form-group input[type=file]::placeholder {
+    color: #fff !important;
+    background: #000 !important;
+}
+
+@media (max-width: 1025px) {
+    .admin-title {
+        font-size: 30px;
+    }
+
+    .dashboard {
+        padding: 9px;
+        margin: 9px 2px 0;
+        border-radius: 4.5px;
+        font-size: 14px;
+    }
+
+    .dashboard-center {
+        font-size: 28px;
+    }
+
+    .admin-box {
+        padding: 9px;
+        margin: 9px 2px 0;
+        border-radius: 4.5px;
+        font-size: 14px;
+    }
+
+    .inner-admin-box {
+        padding: 9px;
+        border-radius: 4.5px;
+        font-size: 14px;
+    }
+
+    .admin-box-label {
+        width: 95.5%;
+    }
+
+    .opener {
+        width: 4.5%;
+    }
+
+    .form-group input[type=submit] {
+        margin-top: 9px;
+        padding: 4px 0 0;
+        border-radius: 19px;
+        font-size: 14px;
+    }
+
+    .form-group input::placeholder,
+    .form-group label,
+    .form-group select::placeholder,
+    .form-group select option,
+    .form-group input[type=file]::placeholder {
+        font-size: 14px !important;
+    }
+}
+
+@media (max-width: 769px) {
+    .admin-title {
+        font-size: 28px;
+    }
+
+    .dashboard {
+        padding: 8px;
+        margin: 8px 2px 0;
+        border-radius: 4px;
+        font-size: 12px;
+    }
+
+    .dashboard-center {
+        font-size: 26px;
+    }
+
+    .admin-box {
+        padding: 8px;
+        margin: 8px 2px 0;
+        border-radius: 4px;
+        font-size: 12px;
+    }
+
+    .inner-admin-box {
+        padding: 8px;
+        border-radius: 4px;
+        font-size: 12px;
+    }
+
+    .admin-box-label {
+        width: 94.5%;
+    }
+
+    .opener {
+        width: 5.5%;
+    }
+
+    .form-group input[type=submit] {
+        margin-top: 8px;
+        padding: 3px 0 0;
+        border-radius: 18px;
+        font-size: 12px;
+    }
+
+    .form-group input::placeholder,
+    .form-group label,
+    .form-group select::placeholder,
+    .form-group select option,
+    .form-group input[type=file]::placeholder {
+        font-size: 12px !important;
+    }
+}
+
+@media (max-width: 426px) {
+    .admin-title {
+        font-size: 26px;
+    }
+
+    .dashboard {
+        padding: 7px;
+        margin: 7px 2px 0;
+        border-radius: 3px;
+        font-size: 10px;
+    }
+
+    .dashboard-center {
+        font-size: 24px;
+    }
+
+    .admin-box {
+        padding: 7px;
+        margin: 7px 2px 0;
+        border-radius: 3px;
+        font-size: 10px;
+    }
+
+    .inner-admin-box {
+        padding: 7px;
+        border-radius: 3px;
+        font-size: 10px;
+    }
+
+    .admin-box-label {
+        width: 93.5%;
+    }
+
+    .opener {
+        width: 6.5%;
+    }
+
+    .form-group input[type=submit] {
+        margin-top: 7px;
+        padding: 2px 0 0;
+        border-radius: 17px;
+        font-size: 10px;
+    }
+
+    .form-group input::placeholder,
+    .form-group label,
+    .form-group select::placeholder,
+    .form-group select option,
+    .form-group input[type=file]::placeholder {
+        font-size: 10px !important;
+    }
+}
